@@ -16,6 +16,50 @@ header{text-align:center;padding:13px 8px 7px}h1{margin:0;color:var(--gold);font
 .light{background:linear-gradient(145deg,#e1d4b0,#b8aa85)}.dark{background:linear-gradient(145deg,#83a18a,#456e59)}.bluepiece{color:#b9d8ff;text-shadow:0 2px 1px #09244a,0 5px 5px #061426}.redpiece{color:#ffd0cb;text-shadow:0 2px 1px #4c1119,0 5px 5px #061426}.has-piece{position:relative;z-index:2}.has-piece:before{content:"";position:absolute;width:74%;height:28%;bottom:4%;left:13%;border-radius:50%;background:linear-gradient(180deg,#e8d39b,#755c30 48%,#2b241a);box-shadow:0 4px 5px #07110e;z-index:0}.piece3d{position:relative;z-index:1;display:block;transform:translateY(-5px) scale(1.12);font-size:1.04em;filter:drop-shadow(0 3px 1px #101b20)}.bluepiece .piece3d{color:#e2efff}.redpiece .piece3d{color:#ffe1de}.ball3d{display:inline-flex;align-items:center;justify-content:center;width:75%;height:75%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 12%,#e8e8e8 28%,#777 75%,#252525 100%);box-shadow:0 4px 7px #07110e;font-size:.72em;transform:translateY(-4px)}.selected{outline:3px solid #f4c84c;outline-offset:-3px;background:#d6a93c}.legal{box-shadow:inset 0 0 0 3px #f4c84c}.ballmark{filter:drop-shadow(0 1px 2px #111);font-size:clamp(11px,3.8vw,21px)}
 .tutorial{display:none;position:fixed;inset:0;background:#020914d9;z-index:20;align-items:center;justify-content:center;padding:18px}.tutorial.show{display:flex}.tutorial-card{width:min(440px,100%);background:linear-gradient(145deg,#1d3553,#0b1729);border:1px solid #c9a65a;border-radius:18px;padding:20px;box-shadow:0 18px 55px #000b;text-align:center}.tutorial-card h2{color:#e5bd63;margin:0 0 12px}.tutorial-card p{line-height:2;font-size:14px;min-height:88px}.tutorial-card .utility{min-width:100px;margin:4px}.cell.has-piece .piece3d{animation:pieceAppear .22s ease-out}@keyframes pieceAppear{from{transform:translateY(-13px) scale(.8);opacity:.5}to{transform:translateY(-5px) scale(1.12);opacity:1}}.cell.ballmark .ball3d{animation:ballPulse .8s ease-in-out infinite alternate}@keyframes ballPulse{from{transform:translateY(-3px) scale(.94)}to{transform:translateY(-6px) scale(1.04)}}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.action,.utility,.setting{border:1px solid #8e7441;background:#192b45;color:#f8f3e7;padding:11px 4px;border-radius:10px;font-weight:bold;font-family:inherit}.action{font-size:12px}.active{background:linear-gradient(135deg,#e1b654,#a77b2d);color:#101a29}.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.settings{display:flex;gap:8px;align-items:center;justify-content:center;background:#111f34;border:1px solid var(--line);border-radius:10px;padding:8px;margin:9px 0;font-size:12px}.settings select{background:#223752;color:white;border:1px solid #65758b;border-radius:7px;padding:6px;font-family:inherit}.history{background:#111f34;border:1px solid var(--line);border-radius:10px;padding:9px;margin-top:10px}.history h3{margin:0 0 6px;color:var(--gold);font-size:13px}.history ol{margin:0;padding:0 20px;font-size:11px;color:#d0d9e4;line-height:1.8}.legend{font-size:10px;color:#c6cfda;line-height:1.9;margin-top:9px}.notice{font-size:10px;color:#aab8ca;text-align:center;margin-top:8px}
 button:disabled{opacity:.5}
+/* Royal match presentation */
+body{background:radial-gradient(ellipse at 50% -18%,#6e7890 0,#253b59 22%,#0b172a 62%,#050b15 100%);background-attachment:fixed}
+header{padding:18px 8px 11px;position:relative}
+header:after{content:"";display:block;width:118px;height:2px;margin:9px auto 0;background:linear-gradient(90deg,transparent,#e5bd63,transparent)}
+h1{font-size:clamp(27px,6vw,35px);text-shadow:0 3px 15px #e5bd6344;letter-spacing:1px}
+header small{display:inline-block;margin-top:5px;letter-spacing:.3px}
+.wrap{max-width:720px;padding-top:10px}
+.topbar{gap:10px;align-items:center}
+.team,.clock{box-shadow:0 8px 22px #0005,inset 0 1px #ffffff18;min-height:75px;display:flex;flex-direction:column;justify-content:center}
+.team{border-color:#ffffff30;position:relative;overflow:hidden}
+.team:after{content:"";position:absolute;inset:auto -12% -25px;height:38px;background:#ffffff0d;transform:rotate(-8deg)}
+.team.blue{border-color:#5799e9aa}.team.red{border-color:#e87979aa}
+.team strong{font-size:27px;text-shadow:0 2px 8px #0008}
+.team small{font-size:11px}
+.clock{border-color:#d6b35c77;min-width:94px}
+.clock strong{font-size:22px;text-shadow:0 0 12px #e5bd6366}
+.settings{box-shadow:0 5px 16px #0003;flex-wrap:wrap}
+.status{background:linear-gradient(100deg,#15263e,#1b3150,#15263e);border-color:#b38d4b88;box-shadow:0 5px 18px #0004;font-weight:600}
+.board{padding:9px;background:linear-gradient(145deg,#2c6752,#0c302b 60%,#173f36);border:3px solid #d5b66e;box-shadow:0 20px 36px #0009,0 0 0 4px #d5b66e20,0 0 25px #d4ae5940}
+.grid{gap:2px}
+.cell{border-radius:3px;transition:filter .15s,transform .15s;box-shadow:inset 0 0 0 1px #172b2020}
+.cell:active{filter:brightness(1.2);transform:scale(.94)}
+.light{background:linear-gradient(145deg,#eadfbe,#c5b58d)}
+.dark{background:linear-gradient(145deg,#9bb49a,#537b62)}
+.cell.goal-cell{background:linear-gradient(145deg,#d9bd78,#92713d)!important;box-shadow:inset 0 0 0 2px #f7e6b866,inset 0 0 12px #523b1b66}
+.has-piece:before{width:80%;left:10%;height:30%;bottom:3%;box-shadow:0 5px 7px #07110e}
+.piece3d{font-size:1.13em;filter:drop-shadow(0 4px 2px #101b20)}
+.ball3d{border:1px solid #fff9;box-shadow:0 5px 9px #07110e,0 0 12px #ffffff55}
+.controls{gap:8px;margin:12px 0}
+.action,.utility{box-shadow:0 5px 12px #0004,inset 0 1px #ffffff15;transition:transform .12s,filter .12s}
+.action{padding:13px 4px;font-size:13px;border-color:#a88b53}
+.action:active,.utility:active{transform:translateY(1px);filter:brightness(1.2)}
+.action.active{box-shadow:0 0 0 2px #f4d98c55,0 5px 15px #0005}
+.tools{gap:8px}
+.history{box-shadow:0 7px 18px #0004;border-color:#526987}
+.history h3{font-size:14px}
+.legend{padding:8px 10px;background:#111f34aa;border:1px solid #ffffff15;border-radius:10px}
+.notice{letter-spacing:.3px}
+.goal-mouth{height:25px;margin:2px auto 5px;width:34%;min-width:110px;max-width:210px;border:4px solid #f3ead4;border-bottom:0;border-radius:8px 8px 0 0;background:repeating-linear-gradient(90deg,#ffffff22 0 5px,#ffffff05 5px 10px);box-shadow:0 0 12px #e6d9b866,inset 0 0 10px #0005;position:relative}
+.goal-mouth:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 7px,#ffffff20 7px 8px),repeating-linear-gradient(90deg,transparent 0 9px,#ffffff20 9px 10px);pointer-events:none}
+.goal-mouth.bottom{transform:rotate(180deg);margin:5px auto 2px}
+.goal-label{text-align:center;color:#f7e3b2;font-size:10px;margin:2px 0}
+@media(max-width:390px){.settings{font-size:11px;gap:6px}.settings select{padding:5px}.action{font-size:11px}.team strong{font-size:23px}.clock{min-width:78px}}
+
 @media(min-width:520px){.cell{font-size:25px}.wrap{padding-left:16px;padding-right:16px}}
 </style></head>
 <body>
@@ -28,7 +72,7 @@ button:disabled{opacity:.5}
 </div>
 <div class="settings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره</option></select><label for="level">هوش:</label><select id="level"><option value="1">آسان</option><option value="2" selected>متوسط</option><option value="3">سخت</option></select><span id="phase">در جریان</span></div><div class="settings"><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div>
 <div class="status" id="msg" aria-live="polite">یک مهره آبی انتخاب کن.</div>
-<div class="board"><div class="goalrow"><span>دروازه قرمز</span><span>ردیف ۱۰</span></div><div class="grid" id="grid"></div><div class="goalrow"><span>دروازه آبی</span><span>ردیف ۱</span></div></div>
+<div class="board"><div class="goal-label">دروازه قرمز · منطقه گل</div><div class="goal-mouth"></div><div class="grid" id="grid"></div><div class="goal-mouth bottom"></div><div class="goal-label">منطقه گل · دروازه آبی</div></div>
 <div class="controls">
  <button class="action active" data-mode="move">حرکت</button><button class="action" data-mode="pass">پاس</button><button class="action" data-mode="shoot">شوت</button><button class="action" data-mode="tackle">تکل</button>
 </div>
@@ -66,7 +110,7 @@ function currentPlayer(){return pieces.find(p=>p.id===selected)}
 function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"مهره خودت را انتخاب کن.":m==="pass"?"ابتدا صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"صاحب توپ را انتخاب کن، سپس یکی از خانه‌های دروازه حریف را بزن.":"مهره مدافع را انتخاب کن، سپس مهره صاحب توپ حریف را بزن.");render()}
 function finish(){if(finished)return;finished=true;saveResult();paused=true;let result=scores.B===scores.R?"مسابقه مساوی شد.":scores.B>scores.R?"تیم آبی برنده شد.":"تیم قرمز برنده شد."; $("phase").textContent="پایان مسابقه";say("زمان تمام شد؛ "+result);addEvent("پایان مسابقه — "+result);render()}
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
-function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d">'+SYMBOL[p.k]+(ball.owner===p.id?' ⚽':'')+'</span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece");if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
+function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d">'+SYMBOL[p.k]+(ball.owner===p.id?' ⚽':'')+'</span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece");if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
  $("bs").textContent=scores.B;$("rs").textContent=scores.R;$("bt").textContent=turn==="B"?"نوبت آبی":"منتظر نوبت";$("rt").textContent=turn==="R"?"نوبت قرمز":"منتظر نوبت";$("turnno").textContent="حرکت "+moveNo;updateClock();$("pause").textContent=paused&&!finished?"ادامه مسابقه":"توقف موقت";document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.disabled=finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R")})}
 function highlight(p,x,y){let a=currentPlayer();if(!a)return false;if(mode==="move")return !p&&legalMove(a,x,y);if(mode==="pass")return p&&p.t===turn&&p.id!==a.id&&ball.owner===a.id&&geometry(a,x,y,"pass")&&pathClear(a,x,y);if(mode==="shoot")return ball.owner===a.id&&goalTarget(x,y)&&geometry(a,x,y)&&pathClear(a,x,y);if(mode==="tackle")return p&&p.t!==turn&&p.id===ball.owner&&geometry(a,x,y)&&pathClear(a,x,y);return false}
 function tap(x,y){if(finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R"))return;let q=at(x,y),p=currentPlayer();
