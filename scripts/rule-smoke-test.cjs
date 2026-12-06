@@ -1,0 +1,31 @@
+const fs = require("node:fs");
+const vm = require("node:vm");
+const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
+const match = html.match(/<script>([\s\S]*?)<\/script>/);
+if (!match) throw new Error("Game script not found");
+class FakeElement {
+  constructor(id = "") { this.id=id; this.textContent=""; this.innerHTML=""; this.value=id==="duration"?"7":id==="playMode"?"ai":id==="level"?"2":""; this.disabled=false; this.children=[]; this.dataset={}; this.className=""; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
+  setAttribute() {}
+  appendChild(x) { this.children.push(x); }
+  scrollIntoView() {}
+}
+const elements = new Map();
+const get = id => { if (!elements.has(id)) elements.set(id,new FakeElement(id)); return elements.get(id); };
+const board = new FakeElement("board");
+const document = {
+  getElementById:get,
+  createElement:()=>new FakeElement(),
+  querySelector:sel=>sel===".board"?board:new FakeElement(sel),
+  querySelectorAll:()=>[]
+};
+const localStorage = {getItem:()=> "1", setItem(){}, removeItem(){}};
+vm.runInNewContext(match[1], {
+  document, localStorage, console, Math, JSON, Number, String, Array, Object,
+  setInterval:()=>1, setTimeout:()=>1, clearTimeout(){}, confirm:()=>true
+}, {timeout:3000});
+const report = get("ruleHealth").textContent;
+if (!report.includes("11 موفق") || report.includes("ناموفق")) {
+  console.error("Rule smoke tests failed:", report);
+  process.exit(1);
+}
+console.log("Rule smoke tests passed:", report);
