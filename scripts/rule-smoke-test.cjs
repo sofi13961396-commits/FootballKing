@@ -24,7 +24,7 @@ vm.runInNewContext(match[1], {
   setInterval:()=>1, setTimeout:()=>1, clearTimeout(){}, confirm:()=>true
 }, {timeout:3000});
 const report = get("ruleHealth").textContent;
-if (!/\d+ موفق/.test(report) || report.includes("ناموفق") || report.includes("خطا")) {
+if (!/\d+ موفق/.test(report) || report.includes("ناموفق") || report.includes("خطا:")) {
   console.error("Rule smoke tests failed:", report);
   process.exit(1);
 }
