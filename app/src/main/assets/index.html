@@ -245,7 +245,10 @@ function runRuleChecks(){
  let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");const savedBall=ball,savedPieces=pieces;
   pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
   check("هوش قرمز به سمت دروازه حریف",()=>aiMoveScore(pieces[1],4,2,pieces[0],5)>aiMoveScore(pieces[1],4,8,pieces[0],5));
+  pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redDefender",t:"R",k:"P",x:2,y:2}];ball={x:5,y:5,owner:"blueCarrier"};
+  check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>aiMoveScore(pieces[1],5,2,pieces[0],5)>aiMoveScore(pieces[1],2,2,pieces[0],5));
   pieces=savedPieces;ball=savedBall;
+  if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
 }
 function animateBallFlight(fromX,fromY,toX,toY,kind="pass"){
@@ -310,6 +313,16 @@ function aiMoveScore(p,x,y,cp,lev){
  if(ball.owner==="B"&&cp)score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
  if(ball.owner==="R"&&cp&&p.id!==cp.id)score+=Math.max(0,10-Math.abs(x-cp.x)-Math.abs(y-cp.y))*0.7;
+ if(ball.owner==="B"&&cp){
+  const ox=p.x,oy=p.y;let openLanes=0;
+  p.x=-20;p.y=-20;
+  for(let gx=4;gx<=7;gx++)if(shotLane(cp,gx,0))openLanes++;
+  p.x=x;p.y=y;let blockedLanes=0;
+  for(let gx=4;gx<=7;gx++)if(shotLane(cp,gx,0)===false)blockedLanes++;
+  p.x=ox;p.y=oy;
+  score+=Math.min(openLanes,blockedLanes)*42;
+  if(y<=3&&x>=4&&x<=7)score+=5;
+ }
  if(p.k==="K")score-=lev*0.35;
  return score;
 }
