@@ -131,7 +131,7 @@ header small{color:#e4d4ad}
  <div class="clock"><small>زمان مسابقه</small><strong id="clock">07:00</strong><small id="turnno">حرکت ۱</small></div>
  <div class="team red">قرمز<strong id="rs">0</strong><small id="rt">منتظر نوبت</small></div>
 </div>
-<div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره</option></select><label for="level">هوش:</label><select id="level"><option value="1">آسان</option><option value="2" selected>متوسط</option><option value="3">سخت</option></select><span id="phase">در جریان</span></div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div>
+<div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره</option></select><label for="level">هوش:</label><select id="level"><option value="1">۱ · مبتدی</option><option value="2">۲ · خیلی آسان</option><option value="3">۳ · آسان</option><option value="4">۴ · معمولی</option><option value="5" selected>۵ · متوسط</option><option value="6">۶ · نیمه‌حرفه‌ای</option><option value="7">۷ · حرفه‌ای</option><option value="8">۸ · پیشرفته</option><option value="9">۹ · استاد</option><option value="10">۱۰ · قهرمان</option></select><span id="phase">در جریان</span></div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div>
 <div class="section-cap">زمین مسابقه</div><div class="status" id="msg" aria-live="polite">یک مهره آبی انتخاب کن.</div><div class="settings possession" id="possession">توپ: آزاد در مرکز زمین</div>
 <div class="camera-hint" id="cameraHint">چرخش لمسی: دو انگشت را روی زمین بگذار و بکش؛ با نزدیک و دورکردن انگشت‌ها بزرگ‌نمایی کن.</div><div class="board"><div class="goal-label">دروازه قرمز · منطقه گل</div><div class="goal-mouth"></div><div class="grid" id="grid"></div><div class="goal-mouth bottom"></div><div class="goal-label">منطقه گل · دروازه آبی</div></div>
 <div class="controls">
@@ -237,7 +237,7 @@ setInterval(()=>{if(!paused&&!finished){seconds=Math.max(0,seconds-1);updateCloc
 function readStats(){try{return JSON.parse(localStorage.getItem("fk_record")||'{"w":0,"d":0,"l":0}')}catch(e){return {w:0,d:0,l:0}}}
 function showStats(){let s=readStats();$("record").textContent="برد "+s.w+" | مساوی "+s.d+" | باخت "+s.l}
 function saveResult(){if($("playMode").value!=="ai")return;try{let s=readStats();if(scores.B===scores.R)s.d++;else if(scores.B>scores.R)s.w++;else s.l++;localStorage.setItem("fk_record",JSON.stringify(s));showStats()}catch(e){say("نتیجه مسابقه ثبت نشد؛ فضای ذخیره‌سازی در دسترس نیست.")}}
-function scheduleAI(){clearTimeout(aiTimer);if(finished||paused||turn!=="R"||$("playMode").value!=="ai")return;aiBusy=true;selected=null;render();say("حریف رایانه‌ای در حال فکر کردن است…");let delay=$("level").value==="1"?400:$("level").value==="2"?750:1100;aiTimer=setTimeout(runAI,delay)}
+function scheduleAI(){clearTimeout(aiTimer);if(finished||paused||turn!=="R"||$("playMode").value!=="ai")return;aiBusy=true;selected=null;render();say("حریف رایانه‌ای در حال فکر کردن است…");let delay=350+Number($("level").value)*115;aiTimer=setTimeout(runAI,delay)}
 function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
  let opts=[],cp=carrier(),lev=Number($("level").value);
@@ -245,12 +245,24 @@ function runAI(){
  if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(geometry(p,cp.x,cp.y)&&pathClear(p,cp.x,cp.y)){let free=[[cp.x,cp.y-1],[cp.x+1,cp.y],[cp.x,cp.y+1],[cp.x-1,cp.y],[cp.x+1,cp.y+1],[cp.x-1,cp.y-1],[cp.x+1,cp.y-1],[cp.x-1,cp.y+1]].some(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(free)opts.push({type:"tackle",p,target:cp,score:65})}
  for(let p of pieces.filter(z=>z.t==="R"))for(let y=0;y<10;y++)for(let x=0;x<12;x++)if(legalMove(p,x,y)){
    let score=ball.owner&&p.id===ball.owner?30-Math.abs(y-0):ball.owner==="B"&&cp?15-Math.abs(x-cp.x)-Math.abs(y-cp.y):ball.owner===null?25-Math.abs(x-ball.x)-Math.abs(y-ball.y):8-Math.abs(9-y);
-   if(lev===1)score+=Math.random()*20;else if(lev===2)score+=Math.random()*5;
+   // Higher levels value attacking lanes, safe possession and pressure on the ball carrier.
+   if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
+   if(ball.owner==="B"&&cp)score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
+   if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
+   if(p.k==="K")score-=lev*0.35;
+   const noise=Math.max(0,11-lev)*2.1;
+   score+=(Math.random()-0.5)*noise;
    opts.push({type:"move",p,x,y,score})
  }
- if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:28+(cp.y-r.y)*4})
+ if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:30+(cp.y-r.y)*4+(r.k==="Q"?3:0))
  if(!opts.length){aiBusy=false;turn="B";moveNo++;say("حریف حرکت قانونی پیدا نکرد؛ نوبت آبی.");render();return}
- opts.sort((a,b)=>b.score-a.score);let choice=lev===1?opts[Math.floor(Math.random()*Math.min(5,opts.length))]:opts[0];aiBusy=false;
+ opts.sort((a,b)=>b.score-a.score);
+ let choice;
+ if(lev<=2)choice=opts[Math.floor(Math.random()*Math.min(6,opts.length))];
+ else if(lev<=4)choice=opts[Math.floor(Math.random()*Math.min(3,opts.length))];
+ else if(lev<=6)choice=opts[0];
+ else {const shortlist=opts.slice(0,Math.min(lev>=9?2:3,opts.length));choice=shortlist[0];}
+ aiBusy=false;
  if(choice.type==="shoot"){animateBallFlight(choice.p.x,choice.p.y,choice.x,0,"shot");let k=pieces.find(z=>z.t==="B"&&z.k==="K");if(k&&k.y===0&&Math.abs(k.x-choice.x)<=1){ball={x:choice.x,y:0,owner:null};commit("دروازه‌بان آبی شوت را مهار کرد.");return}scores.R++;pieces=formation();ball={x:5,y:4,owner:null};turn="B";moveNo++;selected=null;mode="move";say("حریف رایانه‌ای گل زد!");addEvent("گل تیم قرمز توسط حریف رایانه‌ای.");render();return}
  if(choice.type==="tackle"){let t=choice.target,cells=[[t.x,t.y-1],[t.x+1,t.y],[t.x,t.y+1],[t.x-1,t.y],[t.x+1,t.y+1],[t.x-1,t.y-1],[t.x+1,t.y-1],[t.x-1,t.y+1]].filter(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(cells.length){cells.sort((a,b)=>(Math.abs(a[0]-choice.p.x)+Math.abs(a[1]-choice.p.y))-(Math.abs(b[0]-choice.p.x)+Math.abs(b[1]-choice.p.y)));ball={x:cells[0][0],y:cells[0][1],owner:null};commit("حریف رایانه‌ای تکل کرد؛ توپ آزاد شد.");return}}
  if(choice.type==="pass"){animateBallFlight(choice.p.x,choice.p.y,choice.receiver.x,choice.receiver.y,"pass");ball={x:choice.receiver.x,y:choice.receiver.y,owner:choice.receiver.id};commit("حریف رایانه‌ای پاس داد.");return}
