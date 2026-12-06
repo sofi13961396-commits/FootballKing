@@ -242,7 +242,11 @@ function runRuleChecks(){
   pieces=[{id:"pawn",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   let oldTurn=turn;turn="B";check("دروازه هدف آبی",()=>goalTarget(4,9)&&!goalTarget(8,9)&&!goalTarget(4,8));turn="R";check("دروازه هدف قرمز",()=>goalTarget(4,0)&&!goalTarget(4,1));pieces=[{id:"shooter",t:"B",k:"P",x:2,y:5}];check("شوت مورب در مسیر باز",()=>shotLane(pieces[0],4,7));pieces.push({id:"blocker",t:"R",k:"P",x:3,y:6});check("انسداد مسیر شوت",()=>!shotLane(pieces[0],4,7));turn=oldTurn;
  }finally{pieces=original}
- let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");return {passed,failed};
+ let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");const savedBall=ball,savedPieces=pieces;
+  pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
+  check("هوش قرمز به سمت دروازه حریف",()=>aiMoveScore(pieces[1],4,2,pieces[0],5)>aiMoveScore(pieces[1],4,8,pieces[0],5));
+  pieces=savedPieces;ball=savedBall;
+ return {passed,failed};
 }
 function animateBallFlight(fromX,fromY,toX,toY,kind="pass"){
  playFx(kind==="dribble"?"move":kind);
@@ -296,6 +300,19 @@ setInterval(()=>{if(!paused&&!finished){seconds=Math.max(0,seconds-1);updateCloc
 function readStats(){try{return JSON.parse(localStorage.getItem("fk_record")||'{"w":0,"d":0,"l":0}')}catch(e){return {w:0,d:0,l:0}}}
 function showStats(){let s=readStats();$("record").textContent="برد "+s.w+" | مساوی "+s.d+" | باخت "+s.l}
 function saveResult(){if($("playMode").value!=="ai")return;try{let s=readStats();if(scores.B===scores.R)s.d++;else if(scores.B>scores.R)s.w++;else s.l++;localStorage.setItem("fk_record",JSON.stringify(s));showStats()}catch(e){say("نتیجه مسابقه ثبت نشد؛ فضای ذخیره‌سازی در دسترس نیست.")}}
+function aiMoveScore(p,x,y,cp,lev){
+ let score;
+ if(ball.owner===p.id)score=30-Math.abs(y);
+ else if(ball.owner==="B"&&cp)score=15-Math.abs(x-cp.x)-Math.abs(y-cp.y);
+ else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);
+ else score=8-y;
+ if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
+ if(ball.owner==="B"&&cp)score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
+ if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
+ if(ball.owner==="R"&&cp&&p.id!==cp.id)score+=Math.max(0,10-Math.abs(x-cp.x)-Math.abs(y-cp.y))*0.7;
+ if(p.k==="K")score-=lev*0.35;
+ return score;
+}
 function scheduleAI(){clearTimeout(aiTimer);if(finished||paused||turn!=="R"||$("playMode").value!=="ai")return;aiBusy=true;selected=null;render();say("حریف رایانه‌ای در حال فکر کردن است…");let delay=350+Number($("level").value)*115;aiTimer=setTimeout(runAI,delay)}
 function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
@@ -303,12 +320,7 @@ function runAI(){
  if(cp&&cp.t==="R")for(let x=4;x<=7;x++)if(shotLane(cp,x,0)){let targetPiece=at(x,0);if(targetPiece&&(targetPiece.t==="R"||targetPiece.k!=="K"))continue;let keeper=pieces.find(z=>z.t==="B"&&z.k==="K"),save=keeper&&keeper.y===0&&Math.abs(keeper.x-x)<=1;if(!save)opts.push({type:"shoot",p:cp,x,y:0,score:140})}
  if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(geometry(p,cp.x,cp.y)&&pathClear(p,cp.x,cp.y)){let free=[[cp.x,cp.y-1],[cp.x+1,cp.y],[cp.x,cp.y+1],[cp.x-1,cp.y],[cp.x+1,cp.y+1],[cp.x-1,cp.y-1],[cp.x+1,cp.y-1],[cp.x-1,cp.y+1]].some(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(free)opts.push({type:"tackle",p,target:cp,score:65})}
  for(let p of pieces.filter(z=>z.t==="R"))for(let y=0;y<10;y++)for(let x=0;x<12;x++)if(legalMove(p,x,y)){
-   let score=ball.owner&&p.id===ball.owner?30-Math.abs(y-0):ball.owner==="B"&&cp?15-Math.abs(x-cp.x)-Math.abs(y-cp.y):ball.owner===null?25-Math.abs(x-ball.x)-Math.abs(y-ball.y):8-Math.abs(9-y);
-   // Higher levels value attacking lanes, safe possession and pressure on the ball carrier.
-   if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
-   if(ball.owner==="B"&&cp)score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
-   if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
-   if(p.k==="K")score-=lev*0.35;
+   let score=aiMoveScore(p,x,y,cp,lev);
    const noise=Math.max(0,11-lev)*2.1;
    score+=(Math.random()-0.5)*noise;
    opts.push({type:"move",p,x,y,score})
