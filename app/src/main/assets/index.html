@@ -23,6 +23,22 @@ header{padding:18px 8px 11px;position:relative}
 .nav-btn{border:1px solid #b89451;background:linear-gradient(145deg,#203958,#101e32);color:#f7e9c5;border-radius:11px;padding:9px 3px;font:700 11px Tahoma;box-shadow:0 5px 13px #0005;min-height:48px}
 .nav-btn span{display:block;font-size:17px;margin-bottom:3px;color:#edca7b}
 .nav-btn:active{transform:translateY(1px);filter:brightness(1.2)}
+.nav-btn.current{background:linear-gradient(145deg,#d9b45f,#89652b);color:#111b2b;border-color:#ffe7a4;box-shadow:0 0 0 2px #e6c46b33,0 7px 18px #0007}
+.nav-btn.current span{color:#fff8df}
+.nav-btn:focus-visible,.action:focus-visible,.utility:focus-visible,.cell:focus-visible{outline:3px solid #ffe18c;outline-offset:2px}
+.main-nav{position:sticky;top:0;z-index:10;padding:5px 0;background:linear-gradient(180deg,#0b172af2 75%,transparent);backdrop-filter:blur(8px)}
+.team.blue{box-shadow:inset 0 0 0 1px #8dc4ff30,0 8px 22px #0005}
+.team.red{box-shadow:inset 0 0 0 1px #ffc0b530,0 8px 22px #0005}
+.piece-k .piece3d{border-radius:45% 45% 35% 35%;width:82%;height:83%;border-width:2px}
+.piece-q .piece3d{border-radius:50%;width:80%;height:80%;box-shadow:inset 0 2px 4px #ffffffb0,inset 0 -7px 8px #0009,0 3px 0 #1118}
+.piece-r .piece3d{border-radius:18% 18% 35% 35%;width:76%;height:76%}
+.piece-b .piece3d{border-radius:50% 50% 32% 32%;width:72%;height:84%;transform:translateY(-7px) scale(.96)}
+.piece-n .piece3d{border-radius:45% 45% 25% 25%;width:84%;height:72%;transform:translateY(-7px) scale(1.02)}
+.piece-p .piece3d{border-radius:50%;width:65%;height:65%;transform:translateY(-4px)}
+.cell.has-piece:focus-visible{outline:3px solid #fff0a5;outline-offset:-3px}
+.section-cap{letter-spacing:.2px}
+.goal-mouth{filter:drop-shadow(0 3px 5px #0008)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 .section-cap{display:flex;align-items:center;gap:8px;color:#e8c879;font-size:12px;font-weight:bold;margin:12px 2px 6px}
 .section-cap:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#d2ac5c88,transparent)}
 .settings[hidden],.history[hidden]{display:none!important}
@@ -119,7 +135,7 @@ function currentPlayer(){return pieces.find(p=>p.id===selected)}
 function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"مهره خودت را انتخاب کن.":m==="pass"?"ابتدا صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"صاحب توپ را انتخاب کن، سپس یکی از خانه‌های دروازه حریف را بزن.":"مهره مدافع را انتخاب کن، سپس مهره صاحب توپ حریف را بزن.");render()}
 function finish(){if(finished)return;finished=true;saveResult();paused=true;let result=scores.B===scores.R?"مسابقه مساوی شد.":scores.B>scores.R?"تیم آبی برنده شد.":"تیم قرمز برنده شد."; $("phase").textContent="پایان مسابقه";say("زمان تمام شد؛ "+result);addEvent("پایان مسابقه — "+result);render()}
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
-function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">✦</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece");if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
+function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♛":p.k==="Q"?"✦":"◆")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
  let holder=carrier();$("possession").textContent=holder?("مالک توپ: "+(holder.t==="B"?"آبی":"قرمز")+" — "+LABEL[holder.k]):("توپ آزاد — خانه "+(ball.x+1)+","+(ball.y+1));$("bs").textContent=scores.B;$("rs").textContent=scores.R;$("bt").textContent=turn==="B"?"نوبت آبی":"منتظر نوبت";$("rt").textContent=turn==="R"?"نوبت قرمز":"منتظر نوبت";$("turnno").textContent="حرکت "+moveNo;updateClock();$("pause").textContent=paused&&!finished?"ادامه مسابقه":"توقف موقت";document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.disabled=finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R")})}
 function highlight(p,x,y){let a=currentPlayer();if(!a)return false;if(mode==="move")return !p&&legalMove(a,x,y);if(mode==="pass")return p&&p.t===turn&&p.id!==a.id&&ball.owner===a.id&&geometry(a,x,y,"pass")&&pathClear(a,x,y);if(mode==="shoot")return ball.owner===a.id&&goalTarget(x,y)&&geometry(a,x,y)&&pathClear(a,x,y);if(mode==="tackle")return p&&p.t!==turn&&p.id===ball.owner&&geometry(a,x,y)&&pathClear(a,x,y);return false}
 function tap(x,y){if(finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R"))return;let q=at(x,y),p=currentPlayer();
@@ -176,7 +192,7 @@ $("tNext").onclick=()=>{if(tutorialStep===lessons.length-1){closeLesson();return
 $("tClose").onclick=closeLesson;
 $("resetRecord").onclick=()=>{if(confirm("کارنامه مسابقات پاک شود؟")){try{localStorage.removeItem("fk_record");showStats();say("کارنامه پاک شد.")}catch(e){say("پاک‌کردن کارنامه در این دستگاه ممکن نشد.")}}};
 showStats();restart();
-function openPanel(which){$("matchSettings").hidden=which!=="settings";$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(which==="settings")$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
-$("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");
+function openPanel(which){$("matchSettings").hidden=which!=="settings";$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="nav"+which.charAt(0).toUpperCase()+which.slice(1)));if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(which==="settings")$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
+$("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="navAcademy"));tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");
 try{if(!localStorage.getItem("fk_tutorial_seen"))showLesson()}catch(e){}
 </script></body></html>
