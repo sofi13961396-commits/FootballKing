@@ -38,6 +38,13 @@
 
 این معماری هدف طراحی است و هنوز به‌عنوان سامانه عملیاتی پیاده‌سازی یا آزمایش نشده است.
 
+## اسناد پروژه
+
+- [نقشه راه اجرایی](Documentation/ROADMAP_FA.md)
+- [دفتر تصمیم‌های طراحی و قوانین باز](Documentation/DESIGN_DECISIONS_FA.md)
+- [گزارش فنی بازبینی نسخه ۹](Documentation/TECHNICAL_STATUS_V9_FA.md)
+- [پیگیری کارها و ایرادها](https://github.com/sofi13961396-commits/FootballKing/issues)
+
 ## نقشه راه
 
 - [ ] تثبیت قوانین رسمی و رفع تعارض‌های باقی‌مانده
