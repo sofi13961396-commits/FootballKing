@@ -43,6 +43,9 @@
 - [نقشه راه اجرایی](Documentation/ROADMAP_FA.md)
 - [دفتر تصمیم‌های طراحی و قوانین باز](Documentation/DESIGN_DECISIONS_FA.md)
 - [گزارش فنی بازبینی نسخه ۹](Documentation/TECHNICAL_STATUS_V9_FA.md)
+- [برنامه محصول و درآمدزایی](Documentation/PRODUCT_BUSINESS_PLAN_FA.md)
+- [معماری فنی هدف](Documentation/TECHNICAL_ARCHITECTURE_FA.md)
+- [برنامه آزمون و انتشار](Documentation/QA_RELEASE_PLAN_FA.md)
 - [پیگیری کارها و ایرادها](https://github.com/sofi13961396-commits/FootballKing/issues)
 
 ## نقشه راه
