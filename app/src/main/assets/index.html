@@ -152,7 +152,7 @@ function geometry(p,x,y,kind="move"){let dx=Math.abs(x-p.x),dy=Math.abs(y-p.y),f
  if(p.k==="R")return dx===0||dy===0;
  if(p.k==="B")return dx===dy;
  if(p.k==="Q")return dx===dy||dx===0||dy===0;
- if(p.k==="P")return kind==="pass"?(sy===forward&&dx===1):(kind==="move"&&dx===0&&sy===forward);
+ if(p.k==="P")return kind==="pass"?(sy===forward&&dx<=1):(kind==="move"&&dx===0&&sy===forward);
  return false}
 function legalMove(p,x,y){return x>=0&&x<12&&y>=0&&y<10&&!at(x,y)&&geometry(p,x,y)&&pathClear(p,x,y)}
 function runRuleChecks(){
@@ -166,7 +166,7 @@ function runRuleChecks(){
   pieces=[{id:"n",t:"B",k:"N",x:2,y:2},{id:"block",t:"R",k:"P",x:3,y:3}];check("پرش اسب",()=>geometry(pieces[0],3,4)&&pathClear(pieces[0],3,4));
   pieces=[{id:"k",t:"B",k:"K",x:2,y:2}];check("حرکت شاه",()=>geometry(pieces[0],3,3)&&!geometry(pieces[0],4,2));
   pieces=[{id:"q",t:"B",k:"Q",x:2,y:2}];check("حرکت وزیر",()=>geometry(pieces[0],2,5)&&geometry(pieces[0],5,5));
-  pieces=[{id:"p",t:"B",k:"P",x:2,y:2}];check("حرکت سرباز",()=>geometry(pieces[0],2,3)&&!geometry(pieces[0],3,3)&&geometry(pieces[0],3,3,"pass"));
+  pieces=[{id:"p",t:"B",k:"P",x:2,y:2}];check("حرکت سرباز",()=>geometry(pieces[0],2,3)&&!geometry(pieces[0],3,3)&&geometry(pieces[0],3,3,"pass"));check("پاس مستقیم سرباز",()=>geometry(pieces[0],2,3,"pass")&&pathClear(pieces[0],2,3));check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   check("محدوده صفحه",()=>!legalMove(pieces[0],12,3)&&!legalMove(pieces[0],2,10));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("خانه هم‌تیمی اشغال",()=>!legalMove(pieces[0],3,3));
   pieces=[{id:"passer",t:"B",k:"R",x:2,y:2},{id:"receiver",t:"B",k:"P",x:2,y:5}];check("پاس رخ در مسیر باز",()=>geometry(pieces[0],2,5,"pass")&&pathClear(pieces[0],2,5));
@@ -241,9 +241,9 @@ function runAI(){
  if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:28+(cp.y-r.y)*4})
  if(!opts.length){aiBusy=false;turn="B";moveNo++;say("حریف حرکت قانونی پیدا نکرد؛ نوبت آبی.");render();return}
  opts.sort((a,b)=>b.score-a.score);let choice=lev===1?opts[Math.floor(Math.random()*Math.min(5,opts.length))]:opts[0];aiBusy=false;
- if(choice.type==="shoot"){let k=pieces.find(z=>z.t==="B"&&z.k==="K");if(k&&k.y===0&&Math.abs(k.x-choice.x)<=1){ball={x:choice.x,y:0,owner:null};commit("دروازه‌بان آبی شوت را مهار کرد.");return}scores.R++;pieces=formation();ball={x:5,y:4,owner:null};turn="B";moveNo++;selected=null;mode="move";say("حریف رایانه‌ای گل زد!");addEvent("گل تیم قرمز توسط حریف رایانه‌ای.");render();return}
+ if(choice.type==="shoot"){animateBallFlight(choice.p.x,choice.p.y,choice.x,0,"shot");let k=pieces.find(z=>z.t==="B"&&z.k==="K");if(k&&k.y===0&&Math.abs(k.x-choice.x)<=1){ball={x:choice.x,y:0,owner:null};commit("دروازه‌بان آبی شوت را مهار کرد.");return}scores.R++;pieces=formation();ball={x:5,y:4,owner:null};turn="B";moveNo++;selected=null;mode="move";say("حریف رایانه‌ای گل زد!");addEvent("گل تیم قرمز توسط حریف رایانه‌ای.");render();return}
  if(choice.type==="tackle"){let t=choice.target,cells=[[t.x,t.y-1],[t.x+1,t.y],[t.x,t.y+1],[t.x-1,t.y],[t.x+1,t.y+1],[t.x-1,t.y-1],[t.x+1,t.y-1],[t.x-1,t.y+1]].filter(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(cells.length){cells.sort((a,b)=>(Math.abs(a[0]-choice.p.x)+Math.abs(a[1]-choice.p.y))-(Math.abs(b[0]-choice.p.x)+Math.abs(b[1]-choice.p.y)));ball={x:cells[0][0],y:cells[0][1],owner:null};commit("حریف رایانه‌ای تکل کرد؛ توپ آزاد شد.");return}}
- if(choice.type==="pass"){ball={x:choice.receiver.x,y:choice.receiver.y,owner:choice.receiver.id};commit("حریف رایانه‌ای پاس داد.");return}
+ if(choice.type==="pass"){animateBallFlight(choice.p.x,choice.p.y,choice.receiver.x,choice.receiver.y,"pass");ball={x:choice.receiver.x,y:choice.receiver.y,owner:choice.receiver.id};commit("حریف رایانه‌ای پاس داد.");return}
  choice.p.x=choice.x;choice.p.y=choice.y;if(ball.owner===choice.p.id)ball={x:choice.x,y:choice.y,owner:choice.p.id};else if(ball.owner===null&&ball.x===choice.x&&ball.y===choice.y)ball={x:choice.x,y:choice.y,owner:choice.p.id};commit("حریف رایانه‌ای حرکت کرد.")
 }
 
