@@ -314,12 +314,13 @@ function aiMoveScore(p,x,y,cp,lev){
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
  if(ball.owner==="R"&&cp&&p.id!==cp.id)score+=Math.max(0,10-Math.abs(x-cp.x)-Math.abs(y-cp.y))*0.7;
  if(ball.owner==="B"&&cp){
-  const ox=p.x,oy=p.y;let openLanes=[];
-  p.x=-20;p.y=-20;
-  for(let gx=4;gx<=7;gx++)if(shotLane(cp,gx,0))openLanes.push(gx);
-  p.x=x;p.y=y;
-  const blockedLanes=openLanes.filter(gx=>!shotLane(cp,gx,0)).length;
-  p.x=ox;p.y=oy;
+  let blockedLanes=0;
+  for(let gx=4;gx<=7;gx++){
+   if(!shotLane(cp,gx,0))continue;
+   const dx=gx-cp.x,dy=-cp.y,px=x-cp.x,py=y-cp.y;
+   const cross=dx*py-dy*px,dot=dx*px+dy*py,len2=dx*dx+dy*dy;
+   if(cross===0&&dot>0&&dot<len2)blockedLanes++;
+  }
   score+=blockedLanes*42;
   if(y<=3&&x>=4&&x<=7)score+=5;
  }
