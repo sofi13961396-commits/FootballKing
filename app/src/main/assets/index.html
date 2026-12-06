@@ -290,7 +290,7 @@ function runAI(){
    score+=(Math.random()-0.5)*noise;
    opts.push({type:"move",p,x,y,score})
  }
- if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:30+(cp.y-r.y)*4+(r.k==="Q"?3:0))
+ if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:30+(cp.y-r.y)*4+(r.k==="Q"?3:0)})
  if(!opts.length){aiBusy=false;turn="B";moveNo++;say("حریف حرکت قانونی پیدا نکرد؛ نوبت آبی.");render();return}
  opts.sort((a,b)=>b.score-a.score);
  let choice;
