@@ -143,6 +143,10 @@ function runRuleChecks(){
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2}];check("حرکت سرباز",()=>geometry(pieces[0],2,3)&&!geometry(pieces[0],3,3)&&geometry(pieces[0],3,3,"pass"));
   check("محدوده صفحه",()=>!legalMove(pieces[0],12,3)&&!legalMove(pieces[0],2,10));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("خانه هم‌تیمی اشغال",()=>!legalMove(pieces[0],3,3));
+  pieces=[{id:"passer",t:"B",k:"R",x:2,y:2},{id:"receiver",t:"B",k:"P",x:2,y:5}];check("پاس رخ در مسیر باز",()=>geometry(pieces[0],2,5,"pass")&&pathClear(pieces[0],2,5));
+  pieces.push({id:"passblock",t:"R",k:"P",x:2,y:4});check("مسدودشدن مسیر پاس",()=>!pathClear(pieces[0],2,5));
+  pieces=[{id:"pawn",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
+  let oldTurn=turn;turn="B";check("دروازه هدف آبی",()=>goalTarget(4,9)&&!goalTarget(8,9)&&!goalTarget(4,8));turn="R";check("دروازه هدف قرمز",()=>goalTarget(4,0)&&!goalTarget(4,1));turn=oldTurn;
  }finally{pieces=original}
  let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");return {passed,failed};
 }
