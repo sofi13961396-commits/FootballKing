@@ -7,4 +7,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "FootballKing"
 include(":app")
-}
