@@ -22,6 +22,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Check game JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("app/src/main/assets/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit("Expected exactly one inline game script")
+          Path("/tmp/footballking-game.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/footballking-game.js
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
