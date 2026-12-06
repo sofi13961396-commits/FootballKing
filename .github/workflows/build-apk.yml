@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'scripts/**'
       - '*.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/build-apk.yml'
