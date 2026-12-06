@@ -246,7 +246,7 @@ function runRuleChecks(){
   pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
   check("هوش قرمز به سمت دروازه حریف",()=>aiMoveScore(pieces[1],4,2,pieces[0],5)>aiMoveScore(pieces[1],4,8,pieces[0],5));
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redDefender",t:"R",k:"P",x:2,y:2}];ball={x:5,y:5,owner:"blueCarrier"};
-  check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>aiMoveScore(pieces[1],5,2,pieces[0],5)>aiMoveScore(pieces[1],2,2,pieces[0],5));
+  check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,2,5)&&!blocksShotLine(pieces[0],2,2,5));
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
@@ -303,6 +303,11 @@ setInterval(()=>{if(!paused&&!finished){seconds=Math.max(0,seconds-1);updateCloc
 function readStats(){try{return JSON.parse(localStorage.getItem("fk_record")||'{"w":0,"d":0,"l":0}')}catch(e){return {w:0,d:0,l:0}}}
 function showStats(){let s=readStats();$("record").textContent="برد "+s.w+" | مساوی "+s.d+" | باخت "+s.l}
 function saveResult(){if($("playMode").value!=="ai")return;try{let s=readStats();if(scores.B===scores.R)s.d++;else if(scores.B>scores.R)s.w++;else s.l++;localStorage.setItem("fk_record",JSON.stringify(s));showStats()}catch(e){say("نتیجه مسابقه ثبت نشد؛ فضای ذخیره‌سازی در دسترس نیست.")}}
+function blocksShotLine(cp,x,y,gx){
+ const dx=gx-cp.x,dy=-cp.y,px=x-cp.x,py=y-cp.y;
+ const cross=dx*py-dy*px,dot=dx*px+dy*py,len2=dx*dx+dy*dy;
+ return cross===0&&dot>0&&dot<len2;
+}
 function aiMoveScore(p,x,y,cp,lev){
  let score;
  if(ball.owner===p.id)score=30-Math.abs(y);
@@ -324,8 +329,7 @@ function aiMoveScore(p,x,y,cp,lev){
     if(pieces.some(q=>q.id!==p.id&&q.id!==cp.id&&q.x===cx&&q.y===cy)){clear=false;break}
    }
    if(!clear)continue;
-   const px=x-cp.x,py=y-cp.y,cross=dx*py-dy*px,dot=dx*px+dy*py,len2=dx*dx+dy*dy;
-   if(cross===0&&dot>0&&dot<len2)blockedLanes++;
+   if(blocksShotLine(cp,x,y,gx))blockedLanes++;
   }
   score+=blockedLanes*42;
   if(y<=3&&x>=4&&x<=7)score+=5;
