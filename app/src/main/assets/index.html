@@ -195,9 +195,10 @@ function playFx(kind){if(!audioEnabled||!audioReady())return;
 function musicLoop(){if(!audioEnabled)return;const n=musicNotes[musicStep%musicNotes.length];tone(n,.42,"sine",.012);tone(n/2,.5,"triangle",.009,.02);musicStep++;musicTimer=setTimeout(musicLoop,480)}
 function setAudio(on){audioEnabled=!!on;const b=$("audioToggle");if(b){b.textContent=audioEnabled?"🔊 صدا: روشن":"🔇 صدا: خاموش";b.setAttribute("aria-pressed",String(audioEnabled))}
  if(audioEnabled){if(audioReady()&&!musicTimer)musicLoop()}else{clearTimeout(musicTimer);musicTimer=null}}
-$("audioToggle").onclick=()=>setAudio(!audioEnabled);
+
 
 const $=id=>document.getElementById(id);
+$("audioToggle").onclick=()=>setAudio(!audioEnabled);
 const other=t=>t==="B"?"R":"B";
 function formation(){return [
 {id:"BK",t:"B",k:"K",x:5,y:0},{id:"BR",t:"B",k:"R",x:2,y:1},{id:"BQ",t:"B",k:"Q",x:6,y:1},{id:"BB",t:"B",k:"B",x:3,y:1},{id:"BN",t:"B",k:"N",x:8,y:1},{id:"BP1",t:"B",k:"P",x:4,y:2},{id:"BP2",t:"B",k:"P",x:7,y:2},
