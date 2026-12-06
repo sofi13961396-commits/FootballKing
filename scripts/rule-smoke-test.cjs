@@ -4,7 +4,7 @@ const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
 class FakeElement {
-  constructor(id = "") { this.id=id; this.textContent=""; this.innerHTML=""; this.value=id==="duration"?"7":id==="playMode"?"ai":id==="level"?"2":""; this.disabled=false; this.children=[]; this.dataset={}; this.className=""; this.style={setProperty(){}}; this.addEventListener(){}; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
+  constructor(id = "") { this.id=id; this.textContent=""; this.innerHTML=""; this.value=id==="duration"?"7":id==="playMode"?"ai":id==="level"?"2":""; this.disabled=false; this.children=[]; this.dataset={}; this.className=""; this.style={setProperty(){}}; this.addEventListener=()=>{}; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
   setAttribute() {}
   appendChild(x) { this.children.push(x); }
   scrollIntoView() {}
