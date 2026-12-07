@@ -59,25 +59,12 @@ const cupChecks = [
 ];
 
 const visualChecks = [
-  ["integrated WebGL canvas is part of the live match screen", html.includes('id="game3DCanvas"') && html.includes('function initIntegrated3D()')],
-  ["two selectable game views are available in settings", html.includes('id="gameView"') && html.includes('کلاسیک چوبی دوبعدی') && html.includes('سه‌بعدی استادیومی')],
-  ["chosen game view is saved and restored, defaulting to classic 2D", html.includes('localStorage.setItem("fk_game_view",mode)') && html.includes('localStorage.getItem("fk_game_view")||"2d"') && html.includes('applyGameView(savedGameView,false,false)')],
-  ["classic 2D uses a flat wooden frame and ivory/green chess squares", html.includes('body[data-game-view="2d"] .board{transform:none') && html.includes('body[data-game-view="2d"] .light{background:linear-gradient') && html.includes('body[data-game-view="2d"] .dark{background:linear-gradient')],
-  ["both views share the same live board and game rules", html.includes('const canvas=$("game3DCanvas")') && html.includes('document.body.setAttribute("data-game-view",mode)') && html.includes('tap(best.x,best.y)')],
-  ["3D pieces read the live game state and queen-free piece types", html.includes("for(const p of pieces)") && html.includes('({K:"شاه",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})')],
-  ["balanced chess-like lineup has eight pieces per team and no queen", html.includes('id:"BR1"') && html.includes('id:"BR2"') && html.includes('id:"BN1"') && html.includes('id:"BN2"') && html.includes('id:"BB1"') && html.includes('id:"BB2"') && html.includes('initial.every(p=>p.k!=="Q")')],
-  ["3D showcase uses the new queen-free eight-piece formation", renderer.includes("[0,4.0,'سرباز']") && renderer.includes("[0,-4.0,'سرباز']") && !renderer.includes("1.5,2.9,'وزیر'")],
-  ["3D board taps call the existing game-rule tap handler", html.includes("canvas.addEventListener(\"pointerup\"") && html.includes("tap(best.x,best.y)") && html.includes("if(!moved)pick(x,y)")],
-  ["3D camera supports touch rotation and zoom", html.includes("yaw+=dx*.008") && html.includes("zoom=clamp(zoom+dy*.035,11,24)")],
-  ["3D view can return to the 2D board", html.includes('document.body.removeAttribute("data-game-view")') && html.includes('بازگشت به دوبعدی')],
-
-  ["sculpted player pieces with reflective material highlights", html.includes(".piece3d:after") && html.includes("premiumPieceGlow")],
-  ["textured pitch cells and patterned 3D football", html.includes("repeating-linear-gradient(118deg") && html.includes('class="ball3d" role="img"') && html.includes(".ball-panel")],
-
-  ["stadium floodlight and ambient lighting", html.includes(".stadium-shell:after") && html.includes("mix-blend-mode:screen")],
-  ["raised tactile piece bases and depth", html.includes("radial-gradient(ellipse at 50% 35%,#fff6") && html.includes("0 9px 11px #000c")],
-  ["premium goal net and selected-piece feedback", html.includes(".goal-mouth{height:29px") && html.includes("@keyframes selectedPulse")],
-  ["mobile graphics tuning and reduced-motion support", html.includes("@media(max-width:520px){.stadium-shell") && html.includes("@media(prefers-reduced-motion:reduce){.selected")]
+  ["main release is focused on the 2D board, without a 3D mode selector", !html.includes('id="gameView"') && !html.includes('سه‌بعدی استادیومی')],
+  ["player can select the green or walnut-brown board", html.includes('id="boardStyle"') && html.includes('value="green"') && html.includes('value="wood"') && html.includes('چوبی قهوه‌ای')],
+  ["walnut board has light and dark wood square finishes", html.includes('body[data-board-style="wood"] .light') && html.includes('body[data-board-style="wood"] .dark') && html.includes('body[data-board-style="wood"] .board')],
+  ["board style is saved and restored", html.includes('localStorage.setItem("fk_board_style",style)') && html.includes('localStorage.getItem("fk_board_style")')],
+  ["pieces use clean chess glyphs rather than decorative crowns and ranks", html.includes(".piece-glyph") && html.includes(".piece-crown,.piece-rank{display:none!important}")],
+  ["the 3D renderer remains preserved as a separate prototype backup", renderer.includes("function") && renderer.length>10000]
 ];
 for (const [name, passed] of visualChecks) {
   if (!passed) throw new Error("Graphics check failed: " + name);
