@@ -8,7 +8,8 @@ const localModeChecks = [
   ["player-specific turn labels", html.includes("function turnDisplay(team)")],
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
   ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
-  ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')]
+  ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')],
+  ["blocked friendly or non-keeper shot target is rejected", html.includes('if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K"))')]
 ];
 for (const [name, passed] of localModeChecks) {
   if (!passed) throw new Error("Local multiplayer check failed: " + name);

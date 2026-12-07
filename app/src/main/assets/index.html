@@ -249,7 +249,6 @@ function runRuleChecks(){
   pieces.push({id:"passblock",t:"R",k:"P",x:2,y:4});check("مسدودشدن مسیر پاس",()=>!pathClear(pieces[0],2,5));
   pieces=[{id:"pawn",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   let oldTurn=turn;turn="B";check("دروازه هدف آبی",()=>goalTarget(4,9)&&!goalTarget(8,9)&&!goalTarget(4,8));turn="R";check("دروازه هدف قرمز",()=>goalTarget(4,0)&&!goalTarget(4,1));pieces=[{id:"shooter",t:"B",k:"P",x:2,y:5}];check("شوت مورب در مسیر باز",()=>shotLane(pieces[0],4,7));pieces.push({id:"blocker",t:"R",k:"P",x:3,y:6});check("انسداد مسیر شوت",()=>!shotLane(pieces[0],4,7));turn=oldTurn;
-  pieces=[{id:"shooter",t:"B",k:"R",x:5,y:5},{id:"friendly",t:"B",k:"P",x:5,y:9}];turn="B";check("مهره هم‌تیمی مسیر شوت را می‌بندد",()=>!shotLane(pieces[0],5,9));
   pieces=[{id:"shooter",t:"B",k:"R",x:5,y:5}];turn="B";check("شوت باید در امتداد خط مستقیم یا مورب باشد",()=>!shotLane(pieces[0],6,9));
  }finally{pieces=original}
  let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");const savedBall=ball,savedPieces=pieces;
