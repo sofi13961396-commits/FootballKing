@@ -213,6 +213,15 @@ function formation(){return [
 ]}
 let cameraMode=0,tutorialStep=0,tutorialWasPaused=false;let pieces=formation(),ball={x:5,y:4,owner:null},turn="B",selected=null,mode="move",scores={B:0,R:0},moveNo=1,seconds=420,paused=false,finished=false,events=[],aiBusy=false,aiTimer=null;
 function at(x,y){return pieces.find(p=>p.x===x&&p.y===y)}
+function releaseBallByTackle(attacker,target){
+ if(!attacker||!target||attacker.t===target.t||ball.owner!==target.id)return false;
+ if(Math.max(Math.abs(attacker.x-target.x),Math.abs(attacker.y-target.y))>1)return false;
+ const cells=[[target.x,target.y-1],[target.x+1,target.y],[target.x,target.y+1],[target.x-1,target.y],[target.x+1,target.y+1],[target.x-1,target.y-1],[target.x+1,target.y-1],[target.x-1,target.y+1]]
+  .filter(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));
+ if(!cells.length)return false;
+ cells.sort((a,b)=>(Math.abs(a[0]-attacker.x)+Math.abs(a[1]-attacker.y))-(Math.abs(b[0]-attacker.x)+Math.abs(b[1]-attacker.y)));
+ ball={x:cells[0][0],y:cells[0][1],owner:null};playFx("tackle");return true;
+}
 function say(s){$("msg").textContent=s}
 function addEvent(s){events.unshift(s);events=events.slice(0,8);$("history").innerHTML=events.map(e=>"<li>"+e+"</li>").join("")}
 function pathClear(p,x,y){let dx=x-p.x,dy=y-p.y;if((Math.abs(dx)===1&&Math.abs(dy)===2)||(Math.abs(dx)===2&&Math.abs(dy)===1))return true;if(dx!==0&&dy!==0&&Math.abs(dx)!==Math.abs(dy))return false;let sx=Math.sign(dx),sy=Math.sign(dy),cx=p.x+sx,cy=p.y+sy;while(cx!==x||cy!==y){if(at(cx,cy))return false;cx+=sx;cy+=sy}return true}
@@ -259,6 +268,8 @@ function runRuleChecks(){
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redBlocker",t:"R",k:"R",x:2,y:7}];ball={x:5,y:5,owner:"blueCarrier"};
   check("هوش قرمز با بستن خط شوت، خطر گل را کاهش می‌دهد",()=>aiReplyThreatScore(pieces[1],5,7)<aiReplyThreatScore(pieces[1],2,7));
   check("هوش قرمز حرکت دفاعیِ بستن مسیر شوت را ترجیح می‌دهد",()=>aiMoveScore(pieces[1],5,7,carrier(),5)>aiMoveScore(pieces[1],2,7,carrier(),5));
+  pieces=[{id:"blueDef",t:"B",k:"R",x:4,y:4},{id:"redCarrier",t:"R",k:"P",x:5,y:5}];ball={x:5,y:5,owner:"redCarrier"};
+  check("توپ‌گیری از خانه مجاور، توپ را آزاد می‌کند",()=>{const ok=releaseBallByTackle(pieces[0],pieces[1]);return ok&&ball.owner===null&&Math.max(Math.abs(ball.x-5),Math.abs(ball.y-5))===1&&!at(ball.x,ball.y)});
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
@@ -302,11 +313,8 @@ function tap(x,y){
   selected=q.id;say(ball.owner===q.id?"توپ دست این مهره است؛ مقصد پاس یا دروازه را لمس کن.":"مهره عوض شد؛ خانه‌های روشن را لمس کن.");render();return;
  }
  if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){
-  if(Math.max(Math.abs(p.x-q.x),Math.abs(p.y-q.y))>1){say("برای تکل، اول مهره مدافع را به خانه کنار توپ ببر.");return}
-  let cells=[[q.x,q.y-1],[q.x+1,q.y],[q.x,q.y+1],[q.x-1,q.y],[q.x+1,q.y+1],[q.x-1,q.y-1],[q.x+1,q.y-1],[q.x-1,q.y+1]].filter(([cx,cy])=>cx>=0&&cx<12&&cy>=0&&cy<10&&!at(cx,cy));
-  if(!cells.length){say("جای خالی برای آزاد شدن توپ نیست.");return}
-  cells.sort((a,b)=>(Math.abs(a[0]-p.x)+Math.abs(a[1]-p.y))-(Math.abs(b[0]-p.x)+Math.abs(b[1]-p.y)));
-  ball={x:cells[0][0],y:cells[0][1],owner:null};playFx("tackle");commit("تکل موفق؛ توپ آزاد شد.");return;
+  if(!releaseBallByTackle(p,q)){say("برای تکل، مهره‌ات را به یکی از خانه‌های کنار صاحب توپ برسان؛ اگر جای آزاد نباشد تکل انجام نمی‌شود.");return}
+  commit("تکل موفق؛ توپ از پای حریف جدا و آزاد شد.");return;
  }
  if(ball.owner===p.id&&goalTarget(x,y)){
   let targetPiece=at(x,y);if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K")){say("خانه دروازه مسدود است؛ مسیر دیگری را امتحان کن.");return}
@@ -321,6 +329,10 @@ function tap(x,y){
   p.x=x;p.y=y;playFx("move");
   if(ball.owner===p.id)ball={x,y,owner:p.id};else if(ball.owner===null&&ball.x===x&&ball.y===y)ball={x,y,owner:p.id};
   if(carried)animateBallFlight(oldX,oldY,x,y,"dribble");
+  const enemyCarrier=carrier();
+  if(enemyCarrier&&enemyCarrier.t!==p.t&&releaseBallByTackle(p,enemyCarrier)){
+   commit(LABEL[p.k]+" به حریف رسید و توپ‌گیری موفق شد!");return;
+  }
   commit(LABEL[p.k]+" حرکت کرد ("+from+" ← "+(x+1)+","+(y+1)+").");return;
  }
  if(q&&q.t!==turn){say(q.id===ball.owner?"برای تکل، مدافع را کنار توپ ببر و دوباره صاحب توپ را لمس کن.":"این خانه متعلق به حریف است؛ مهره‌ها حذف نمی‌شوند.");return}
@@ -445,14 +457,14 @@ function runAI(){
  if(choice.type==="shoot"){animateBallFlight(choice.p.x,choice.p.y,choice.x,0,"shot");let k=pieces.find(z=>z.t==="B"&&z.k==="K");if(k&&k.y===0&&Math.abs(k.x-choice.x)<=1){ball={x:choice.x,y:0,owner:null};commit("دروازه‌بان آبی شوت را مهار کرد.");return}playFx("net");playFx("goal");playFx("crowd");scores.R++;pieces=formation();ball={x:5,y:4,owner:null};turn="B";moveNo++;selected=null;mode="move";say("حریف رایانه‌ای گل زد!");addEvent("گل تیم قرمز توسط حریف رایانه‌ای.");render();return}
  if(choice.type==="tackle"){let t=choice.target,cells=[[t.x,t.y-1],[t.x+1,t.y],[t.x,t.y+1],[t.x-1,t.y],[t.x+1,t.y+1],[t.x-1,t.y-1],[t.x+1,t.y-1],[t.x-1,t.y+1]].filter(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(cells.length){cells.sort((a,b)=>(Math.abs(a[0]-choice.p.x)+Math.abs(a[1]-choice.p.y))-(Math.abs(b[0]-choice.p.x)+Math.abs(b[1]-choice.p.y)));ball={x:cells[0][0],y:cells[0][1],owner:null};playFx("tackle");commit("حریف رایانه‌ای تکل کرد؛ توپ آزاد شد.");return}}
  if(choice.type==="pass"){animateBallFlight(choice.p.x,choice.p.y,choice.receiver.x,choice.receiver.y,"pass");ball={x:choice.receiver.x,y:choice.receiver.y,owner:choice.receiver.id};commit("حریف رایانه‌ای پاس داد.");return}
- choice.p.x=choice.x;choice.p.y=choice.y;if(ball.owner===choice.p.id)ball={x:choice.x,y:choice.y,owner:choice.p.id};else if(ball.owner===null&&ball.x===choice.x&&ball.y===choice.y)ball={x:choice.x,y:choice.y,owner:choice.p.id};commit("حریف رایانه‌ای حرکت کرد.")
+ choice.p.x=choice.x;choice.p.y=choice.y;if(ball.owner===choice.p.id)ball={x:choice.x,y:choice.y,owner:choice.p.id};else if(ball.owner===null&&ball.x===choice.x&&ball.y===choice.y)ball={x:choice.x,y:choice.y,owner:choice.p.id};const blueCarrier=carrier();if(blueCarrier&&blueCarrier.t!==choice.p.t&&releaseBallByTackle(choice.p,blueCarrier)){commit("حریف رایانه‌ای رسید و توپ‌گیری کرد.");return}commit("حریف رایانه‌ای حرکت کرد.")
 }
 
 const lessons=[
 ["هدف بازی","تو تیم آبی هستی. دروازه حریف بالای زمین است. توپ را به یکی از چهار خانه طلایی دروازه برسان تا گل بزنی."],
 ["حرکت","فقط یک مهره آبی را لمس کن. خانه‌های روشن یعنی حرکت مجاز؛ یکی از آن‌ها را لمس کن. برای گرفتن توپ آزاد، مهره را روی خانه توپ ببر."],
 ["پاس و گل","وقتی توپ دست مهره توست، هم‌تیمی روشن را لمس کن تا پاس بدهی. برای گل‌زدن، یکی از چهار خانه طلایی بالای زمین را لمس کن."],
-["گرفتن توپ از حریف","مهره آبی را به خانه کنار صاحب توپ قرمز حرکت بده. بعد از حرکت حریف و رسیدن نوبت تو، مهره آبی را انتخاب کن و مهره صاحب توپ قرمز را لمس کن."],
+["گرفتن توپ از حریف","راه ساده‌تر: مهره آبی را به یکی از خانه‌های روشن کنار صاحب توپ قرمز حرکت بده؛ اگر کنار او برسی، توپ‌گیری خودکار انجام می‌شود. همچنین می‌توانی مهره مدافعِ کنار توپ را انتخاب کنی و خود صاحب توپ را لمس کنی."],
 ["بازی با رایانه","رایانه با تیم قرمز بازی می‌کند. برای شروع، سطح ۲ و زمان ۷ دقیقه مناسب است. اگر خواستی قوانین را دوباره ببینی، دکمه آموزش بازی را بزن."]
 ];
 function showLesson(){if(!$("tutorial").classList.contains("show")){tutorialWasPaused=paused;paused=true;clearTimeout(aiTimer);render()}let l=lessons[tutorialStep];$("tTitle").textContent="آکادمی فوتبال شاه — "+(tutorialStep+1)+"/"+lessons.length;$("tText").textContent=l[1];$("tPrev").disabled=tutorialStep===0;$("tNext").textContent=tutorialStep===lessons.length-1?"پایان":"بعدی";$("tutorial").classList.add("show")}
