@@ -46,6 +46,7 @@ const get = id => { if (!elements.has(id)) elements.set(id,new FakeElement(id));
 const board = new FakeElement("board");
 const document = {
   getElementById:get,
+  body:new FakeElement("body"),
   createElement:()=>new FakeElement(),
   querySelector:sel=>sel===".board"?board:new FakeElement(sel),
   querySelectorAll:()=>[]
