@@ -805,7 +805,10 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   if(changed>2){pieceMotion.clear();}
   else for(const [id,pos] of next){const old=previousPieces.get(id);if(old&&(old.x!==pos.x||old.y!==pos.y))pieceMotion.set(id,{from:old,to:pos,start:now,duration:360});}
   previousPieces=next;
-  if(changed<=2&&(ball.x!==previousBall.x||ball.y!==previousBall.y)){
+  if(changed>2&&pendingBallFlight&&pendingBallFlight.kind==="shot"){
+   // A scored shot resets every piece and the ball at once; preserve its visual flight to the goal.
+   ballMotion={from:{x:pendingBallFlight.fromX,y:pendingBallFlight.fromY},to:{x:pendingBallFlight.toX,y:pendingBallFlight.toY},start:now,duration:760,arc:1.55,kind:"shot",goal:true};
+  }else if(changed<=2&&(ball.x!==previousBall.x||ball.y!==previousBall.y)){
    const flight=pendingBallFlight;
    const kind=flight&&flight.toX===ball.x&&flight.toY===ball.y?flight.kind:(changed?"dribble":"pass");
    ballMotion={from:{x:previousBall.x,y:previousBall.y},to:{x:ball.x,y:ball.y},start:now,duration:kind==="shot"?760:kind==="pass"?470:330,arc:kind==="shot"?1.55:kind==="pass"?.92:.38,kind};
