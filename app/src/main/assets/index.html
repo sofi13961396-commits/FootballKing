@@ -415,6 +415,7 @@ function runRuleChecks(){
  return {passed,failed};
 }
 function animateBallFlight(fromX,fromY,toX,toY,kind="pass"){
+ if(FK3D&&FK3D.queueBallFlight)FK3D.queueBallFlight(fromX,fromY,toX,toY,kind);
  playFx(kind==="dribble"?"move":kind);
  const grid=$("grid"),cellAt=(x,y)=>grid.children[(9-y)*12+x];
  const from=cellAt(fromX,fromY),to=cellAt(toX,toY);if(!from||!to)return;
@@ -758,6 +759,41 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
 }
  let yaw=-.18,zoom=16,dragState=null,currentVP=null,lastFrame=0,raf=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Visual-only interpolation: authoritative match rules and coordinates remain untouched.
+ const pieceMotion=new Map();
+ let previousPieces=new Map(pieces.map(p=>[p.id,{x:p.x,y:p.y}]));
+ let previousBall={x:ball.x,y:ball.y};
+ let pendingBallFlight=null,ballMotion=null;
+ function queueBallFlight(fromX,fromY,toX,toY,kind){
+  pendingBallFlight={fromX,fromY,toX,toY,kind};
+ }
+ function easeMotion(v){return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;}
+ function updateMotion(now){
+  const next=new Map(pieces.map(p=>[p.id,{x:p.x,y:p.y}]));
+  let changed=0;
+  for(const [id,pos] of next){const old=previousPieces.get(id);if(old&&(old.x!==pos.x||old.y!==pos.y))changed++;}
+  if(changed>2){pieceMotion.clear();}
+  else for(const [id,pos] of next){const old=previousPieces.get(id);if(old&&(old.x!==pos.x||old.y!==pos.y))pieceMotion.set(id,{from:old,to:pos,start:now,duration:360});}
+  previousPieces=next;
+  if(changed<=2&&(ball.x!==previousBall.x||ball.y!==previousBall.y)){
+   const flight=pendingBallFlight;
+   const kind=flight&&flight.toX===ball.x&&flight.toY===ball.y?flight.kind:(changed?"dribble":"pass");
+   ballMotion={from:{x:previousBall.x,y:previousBall.y},to:{x:ball.x,y:ball.y},start:now,duration:kind==="shot"?760:kind==="pass"?470:330,arc:kind==="shot"?1.55:kind==="pass"?.92:.38,kind};
+  }else if(changed>2)ballMotion=null;
+  pendingBallFlight=null;previousBall={x:ball.x,y:ball.y};
+ }
+ function visualPiece(p,now){
+  const a=pieceMotion.get(p.id);if(!a)return{x:p.x,y:p.y};
+  const u=clamp((now-a.start)/a.duration,0,1),e=easeMotion(u);
+  if(u>=1){pieceMotion.delete(p.id);return{x:p.x,y:p.y};}
+  return{x:a.from.x+(a.to.x-a.from.x)*e,y:a.from.y+(a.to.y-a.from.y)*e};
+ }
+ function visualBall(now){
+  if(!ballMotion)return{x:ball.x,y:ball.y,height:0};
+  const a=ballMotion,u=clamp((now-a.start)/a.duration,0,1),e=easeMotion(u);
+  if(u>=1){ballMotion=null;return{x:ball.x,y:ball.y,height:0};}
+  return{x:a.from.x+(a.to.x-a.from.x)*e,y:a.from.y+(a.to.y-a.from.y)*e,height:Math.sin(Math.PI*u)*a.arc};
+ }
  function drawGoal(z,vp){
   const front=z>0?5.08:-5.08,back=z>0?5.72:-5.72;
   for(const x of [-1.55,1.55]){box(x,.62,front,.075,1.24,.075,C.white,vp);box(x,.62,back,.055,1.18,.055,C.white,vp);}
@@ -792,15 +828,15 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
  }
  function worldX(x){return x-5.5}
  function worldZ(y){return 4.5-y}
- function renderScene(vp,t){
+ function renderScene(vp,t,nowMs){
   drawStadium(vp);
   if(selected){const sp=pieces.find(p=>p.id===selected);if(sp)draw(G.ring,mul(T(worldX(sp.x),-.035,worldZ(sp.y)),S(.76,.76,.76)),[1,.78,.25,1],vp);}
   if(selected){for(let y=0;y<10;y++)for(let x=0;x<12;x++){const p=at(x,y);if(highlight(p,x,y))draw(G.ring,mul(T(worldX(x),-.03,worldZ(y)),S(.42,.42,.42)),[1,.82,.34,1],vp);}}
-  for(const p of pieces){const blue=p.t==="B";const kind=({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";piece(worldX(p.x),worldZ(p.y),blue?C.blue:C.red,blue?C.blueHi:C.redHi,kind,vp,t);}
-  const bx=worldX(ball.x)+(ball.owner?-.27:0),bz=worldZ(ball.y);
+  for(const p of pieces){const blue=p.t==="B";const kind=({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";const pos=visualPiece(p,nowMs);piece(worldX(pos.x),worldZ(pos.y),blue?C.blue:C.red,blue?C.blueHi:C.redHi,kind,vp,t);}
+  const bp=visualBall(nowMs),bx=worldX(bp.x)+(ball.owner?-.27:0),bz=worldZ(bp.y),by=.19+bp.height+.035*Math.sin(t*5);
   draw(G.shadow,mul(T(bx,-.035,bz),S(.34,.018,.30)),[.008,.012,.018,1],vp);
-  draw(G.ball,mul(T(bx,.19+.035*Math.sin(t*5),bz),S(.78,.78,.78)),[.96,.97,.94,1],vp);
-  for(const [ox,oz] of [[.09,.02],[-.07,.10],[-.08,-.09],[.04,-.13],[.15,-.08]])draw(G.ball,mul(T(bx+ox,.31+.035*Math.sin(t*5),bz+oz),S(.12,.12,.12)),[.055,.065,.08,1],vp);
+  draw(G.ball,mul(T(bx,by,bz),S(.78,.78,.78)),[.96,.97,.94,1],vp);
+  for(const [ox,oz] of [[.09,.02],[-.07,.10],[-.08,-.09],[.04,-.13],[.15,-.08]])draw(G.ball,mul(T(bx+ox,by+.12,bz+oz),S(.12,.12,.12)),[.055,.065,.08,1],vp);
  }
  function project(x,y,z){
   if(!currentVP)return null;const m=currentVP;
@@ -822,7 +858,8 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(.018,.04,.075,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const eye=[Math.sin(yaw)*zoom,zoom*.78,Math.cos(yaw)*zoom];
   currentVP=mul(persp(.78,ww/hh,.1,100),look(eye,[0,.15,0]));
-  renderScene(currentVP,now*.001);
+  updateMotion(now);
+  renderScene(currentVP,now*.001,now);
  }
  canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);dragState={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,moved:false};});
  canvas.addEventListener("pointermove",e=>{if(!dragState)return;const dx=e.clientX-dragState.lastX,dy=e.clientY-dragState.lastY;if(Math.hypot(e.clientX-dragState.x,e.clientY-dragState.y)>6)dragState.moved=true;if(dragState.moved){yaw+=dx*.008;zoom=clamp(zoom+dy*.035,11,24);}dragState.lastX=e.clientX;dragState.lastY=e.clientY;});
@@ -835,7 +872,7 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   else{document.body.setAttribute("data-game-view","3d");canvas.hidden=false;$("nav3D").innerHTML="<span>◇</span>بازگشت به دوبعدی";say("نمای سه‌بعدی فعال شد؛ برای چرخاندن دوربین زمین را بکش و برای انتخاب خانه ضربه بزن.");}
  }
  raf=requestAnimationFrame(frame);
- return{toggle};
+ return{toggle,queueBallFlight};
 }
 try{FK3D=initIntegrated3D();}catch(e){FK3D=null;console.warn("Integrated 3D renderer unavailable:",e);}
 </script></body></html>
