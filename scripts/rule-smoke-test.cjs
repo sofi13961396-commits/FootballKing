@@ -3,6 +3,16 @@ const vm = require("node:vm");
 const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
+const localModeChecks = [
+  ["local two-player option", /<option value="local">دو نفره روی یک گوشی<\\/option>/],
+  ["player-specific turn labels", /function turnDisplay\\(team\\)/],
+  ["AI difficulty hidden in local mode", /function syncModeControls\\(\\)[\\s\\S]*?levelLabel\\)\\.hidden=local/],
+  ["local mode resets match before play", /playMode"\\)\\.onchange=\\(\\)=>[\\s\\S]*?configuredPlayMode=next[\\s\\S]*?restart\\(\\)/]
+];
+for (const [name, pattern] of localModeChecks) {
+  if (!pattern.test(html)) throw new Error("Local multiplayer check failed: " + name);
+}
+
 class FakeElement {
   constructor(id = "") { this.id=id; this.textContent=""; this.innerHTML=""; this.value=id==="duration"?"7":id==="playMode"?"ai":id==="level"?"2":""; this.disabled=false; this.children=[]; this.dataset={}; this.className=""; this.style={setProperty(){}}; this.addEventListener=()=>{}; this.classList={add(){},remove(){},toggle(){},contains(){return false}}; }
   setAttribute() {}
