@@ -11,6 +11,16 @@ const localModeChecks = [
   ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')],
   ["blocked friendly or non-keeper shot target is rejected", html.includes('if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K"))')]
 ];
+const kitChecks = [
+  ["team kit selector offers three visual styles", html.includes('id="teamKit"') && html.includes('value="classic"') && html.includes('value="emerald"')],
+  ["team kit selection is saved locally", html.includes('localStorage.setItem("fk_team_kit",kit)')],
+  ["team kit is restored on startup", html.includes('function loadTeamKit()') && html.includes('loadTeamKit();')],
+  ["team colors update without changing team identity", html.includes('body[data-kit="classic"] .team.blue') && html.includes('body[data-kit="emerald"] .redpiece .piece3d')],
+  ["teams display distinct crests", html.includes('class="team-crest" aria-hidden="true">♛') && html.includes('class="team-crest" aria-hidden="true">♜')]
+];
+for (const [name, passed] of kitChecks) {
+  if (!passed) throw new Error("Team kit check failed: " + name);
+}
 const cupChecks = [
   ["offline cup panel", html.includes('id="cupPanel"') && html.includes('id="cupStart"')],
   ["cup progress is stored locally", html.includes('localStorage.setItem("fk_cup"')],
