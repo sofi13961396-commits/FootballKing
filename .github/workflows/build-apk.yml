@@ -48,6 +48,19 @@ jobs:
           Path("/tmp/footballking-3d-preview.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check /tmp/footballking-3d-preview.js
+      - name: Verify packaged 3D prototype
+        run: |
+          cmp prototype/three-d-renderer.html app/src/main/assets/three-d-renderer.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("app/src/main/assets/three-d-renderer.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit("Expected exactly one packaged 3D script")
+          Path("/tmp/footballking-packaged-3d.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/footballking-packaged-3d.js
       - name: Run game rule smoke tests
         run: node scripts/rule-smoke-test.cjs
       - name: Build debug APK
