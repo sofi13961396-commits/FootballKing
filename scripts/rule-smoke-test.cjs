@@ -35,7 +35,8 @@ const localModeChecks = [
 const coachChecks = [
   ["live tactical coach explains selected or ball-carrying piece roles", html.includes('id="tacticalCoach"') && html.includes("function tacticalAdvice()") && html.includes('$("tacticalCoach").textContent=tacticalAdvice()')],
   ["coach gives distinct strategic guidance for king rook bishop knight and pawn", ["K:","R:","B:","N:","P:"].every(x=>html.includes(x)) && ["شاه را از فشار دور نگه دار","رخ را در خط مستقیم","فیل را در قطر آزاد","اسب را با حرکت L","سرباز را پله‌پله"].every(x=>html.includes(x))],
-  ["coach contains dynamic free-ball, defense, pass and shooting advice", ["توپ آزاد است","حریف توپ دارد","فرصت شوت داری","برای حفظ توپ"].every(x=>html.includes(x))],
+  ["coach contains dynamic free-ball, defense, support, safe-pass and shot-preparation advice", ["توپ آزاد است","حریف توپ دارد","مهره پشتیبان","از فشار حریف دورتر است","ضدحمله"].every(x=>html.includes(x))],
+  ["AI evaluates center control, supporting distance, defensive lanes and carrier exposure", html.includes("function strategicControlScore(") && html.includes("function strategicSupportCount(") && html.includes("score+=strategicControlScore(p,x,y,cp,lev)")],
 ];
 for (const [name, passed] of coachChecks) { if (!passed) throw new Error("Tactical coach check failed: " + name); }
 

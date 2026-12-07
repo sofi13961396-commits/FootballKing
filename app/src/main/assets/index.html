@@ -476,13 +476,15 @@ function tacticalAdvice(){
   const defenders=pieces.filter(z=>z.t===turn&&tackleReach(z,cp)).sort((a,b)=>(a.k==="N"?0:1)-(b.k==="N"?0:1));
   return defenders.length?"حریف توپ دارد؛ "+LABEL[defenders[0].k]+" در خانه مجاور می‌تواند تکل بزند. برای بستن مسیر شوت، مهره دیگری را جلوی دروازه نگه دار.":"حریف صاحب توپ است؛ نزدیک‌ترین مهره را برای فشار و بستن مسیر مستقیم دروازه جلو ببر.";
  }
- const passes=pieces.filter(z=>z.t===turn&&z.id!==cp.id&&legalPass(cp,z)).sort((a,b)=>(Math.abs(a.x-cp.x)+Math.abs(a.y-cp.y))-(Math.abs(b.x-cp.x)+Math.abs(b.y-cp.y)));
+ const support=strategicSupportCount(cp);
+ const passes=pieces.filter(z=>z.t===turn&&z.id!==cp.id&&legalPass(cp,z)).map(z=>({p:z,risk:Math.min(...pieces.filter(e=>e.t!==turn).map(e=>Math.max(Math.abs(e.x-z.x),Math.abs(e.y-z.y))))})).sort((a,b)=>b.risk-a.risk);
  const shots=[];for(let gx=4;gx<=7;gx++)if(legalShot(cp,gx,turn==="B"?9:0,turn))shots.push(gx);
- if(shots.length)return "فرصت شوت داری! مسیر دروازه باز است؛ خانه "+(shots[0]+1)+" دروازه را هدف بگیر.";
- if(p&&p.id!==cp.id)return "توپ دست "+LABEL[cp.k]+" است. "+({K:"شاه را برای پاس امن و حفظ توپ نزدیک نگه دار.",R:"رخ را در امتداد مستقیم حرکت بده تا خط پاس باز شود.",B:"فیل را در قطر زمین مستقر کن تا زاویه پاس بسازد.",N:"اسب را با حرکت L به فضای خالی و نزدیک محوطه برسان.",P:"سرباز را یک خانه جلو ببر تا گزینه پاس تازه‌ای بسازد."}[p.k]||"از حرکت حمایتی استفاده کن.");
- if(passes.length)return "برای حفظ توپ، پاس به "+LABEL[passes[0].k]+" در مسیر باز را بررسی کن؛ پاس کوتاه معمولاً امن‌تر است.";
- const role={K:"شاه را از فشار دور نگه دار و توپ را با پاس امن پخش کن.",R:"رخ را در خط مستقیم جلو ببر و راه شوت را باز کن.",B:"فیل را در قطر آزاد قرار بده تا زاویه حمله بسازد.",N:"اسب را با حرکت L به فضای خالی نزدیک دروازه بفرست.",P:"سرباز را پله‌پله جلو ببر و از مهره‌های دیگر حمایت بگیر."};
- return role[cp.k]||"مهره‌ها را هماهنگ کن و مسیر پاس را باز نگه دار.";
+ if(p&&p.id!==cp.id)return "توپ دست "+LABEL[cp.k]+" است؛ با مهره انتخابی یک خانه پشتیبان بساز و مسیر پاس مستقیم یا مورب را باز نگه دار.";
+ if(shots.length&&support>0)return "حمله آماده است: "+support+" مهره پشتیبان داری و خط شوت باز است. پیش از شوت، خطر ضدحمله را هم بررسی کن.";
+ if(shots.length&&support===0)return "راه شوت باز است، اما پشتیبان نداری؛ یک مهره را در فاصله مناسب قرار بده تا حمله فقط به یک مهره وابسته نباشد.";
+ if(passes.length)return "بهترین فکر فعلی: پاس به "+LABEL[passes[0].p.k]+"؛ این گیرنده از فشار حریف دورتر است. بعد از پاسخ حریف، دوباره مسیر حمله را بسنج.";
+ const role={K:"شاه را امن نگه دار؛ کنترل مرکز را به مهره‌های دیگر بسپار.",R:"رخ را برای پوشش یک ستون و بستن مسیر پاس مستقر کن.",B:"فیل را در قطر باز قرار بده تا دو مسیر پاس را پوشش دهد.",N:"اسب را برای تهدید دو خانه مهم و حمایت از توپ آماده کن.",P:"سرباز را برای بستن یک مسیر و ساختن جای پای امن جلو ببر."};
+ return role[cp.k]||"عجله نکن؛ مرکز زمین، حمایت مهره‌ها و مسیرهای پاس را هم‌زمان بررسی کن.";
 }
 function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♚":p.k==="R"?"♜":p.k==="N"?"♞":p.k==="B"?"♝":"♟")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d" role="img" aria-label="توپ فوتبال"><i class="ball-panel"></i></span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
  let holder=carrier();$("possession").textContent=holder?("مالک توپ: "+(holder.t==="B"?"آبی":"قرمز")+" — "+LABEL[holder.k]):("توپ آزاد — خانه "+(ball.x+1)+","+(ball.y+1));$("tacticalCoach").textContent=tacticalAdvice();$("bs").textContent=scores.B;$("rs").textContent=scores.R;$("bt").textContent=turn==="B"?( $("playMode").value==="local"?"نوبت بازیکن ۱":"نوبت آبی" ):"منتظر نوبت";$("rt").textContent=turn==="R"?( $("playMode").value==="local"?"نوبت بازیکن ۲":"نوبت قرمز" ):"منتظر نوبت";$("turnno").textContent="حرکت "+moveNo;updateClock();$("pause").textContent=paused&&!finished?"ادامه مسابقه":"توقف موقت";document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.disabled=finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R")})}
@@ -564,6 +566,41 @@ function aiTacticalPositionScore(p,x,y,cp,lev){
  const distance=Math.abs(x-cp.x)+Math.abs(y-cp.y);
  return Math.max(0,14-distance*1.25)+Math.max(0,7-y)*.35+centerBonus;
 }
+function strategicControlScore(p,x,y,cp,lev){
+ const center= Math.max(0,5-Math.abs(x-5.5))*1.5 + Math.max(0,4-Math.abs(y-4.5))*0.8;
+ let score=center;
+ const oldX=p.x,oldY=p.y;
+ try{
+  p.x=x;p.y=y;
+  if(cp&&cp.t===p.t&&cp.id!==p.id){
+   const d=Math.max(Math.abs(x-cp.x),Math.abs(y-cp.y));
+   if(d>=2&&d<=5&&pathClear(cp,x,y))score+=14;
+   if(d===1)score-=3;
+  }
+  if(cp&&cp.t!==p.t){
+   let covered=0;
+   for(let gx=4;gx<=7;gx++)if(blocksShotLine(cp,x,y,gx))covered++;
+   score+=covered*13;
+   if(Math.max(Math.abs(x-cp.x),Math.abs(y-cp.y))===1)score+=42;
+  }
+  const enemies=pieces.filter(z=>z.t!==p.t&&z.id!==cp?.id);
+  if(cp&&cp.id===p.id){
+   for(const e of enemies){
+    const d=Math.max(Math.abs(e.x-x),Math.abs(e.y-y));
+    if(d===1)score-=18;
+   }
+  }
+  if(p.k==="K"){
+   const homeY=p.t==="B"?0:9;
+   score+=Math.max(0,5-Math.abs(y-homeY))*1.2;
+  }
+ }finally{p.x=oldX;p.y=oldY}
+ return score;
+}
+function strategicSupportCount(cp){
+ if(!cp)return 0;
+ return pieces.filter(z=>z.t===cp.t&&z.id!==cp.id&&Math.max(Math.abs(z.x-cp.x),Math.abs(z.y-cp.y))>=2&&Math.max(Math.abs(z.x-cp.x),Math.abs(z.y-cp.y))<=5&&legalPass(cp,z)).length;
+}
 function aiMoveScore(p,x,y,cp,lev){
  let score;
  if(ball.owner===p.id)score=30-Math.abs(y);
@@ -571,6 +608,7 @@ function aiMoveScore(p,x,y,cp,lev){
  else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);
  else score=8-y;
  score+=aiTacticalPositionScore(p,x,y,cp,lev);
+ score+=strategicControlScore(p,x,y,cp,lev);
  if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+0;
  if(cp&&cp.t==="B")score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
