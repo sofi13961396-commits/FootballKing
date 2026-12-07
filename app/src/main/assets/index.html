@@ -430,8 +430,34 @@ function blocksShotLine(cp,x,y,gx){
  const cross=dx*py-dy*px,dot=dx*px+dy*py,len2=dx*dx+dy*dy;
  return cross===0&&dot>0&&dot<len2;
 }
+function aiTacticalPositionScore(p,x,y,cp,lev){
+ const center=5.5,centerBonus=Math.max(0,5-Math.abs(x-center))*0.9;
+ const homeGoalY=p.t==="R"?9:0;
+ const goalProgress=p.t==="R"?9-y:y;
+ if(ball.owner===p.id){
+  const laneBonus=x>=4&&x<=7?5:0;
+  return goalProgress*(0.8+lev*.12)+centerBonus+laneBonus;
+ }
+ if(!cp){
+  const distance=Math.abs(x-ball.x)+Math.abs(y-ball.y);
+  return Math.max(0,18-distance*2.2)+centerBonus;
+ }
+ if(cp.t!==p.t){
+  const distance=Math.abs(x-cp.x)+Math.abs(y-cp.y);
+  let defend=Math.max(0,18-distance*1.7);
+  for(let gx=4;gx<=7;gx++)if(blocksShotLine(cp,x,y,gx))defend+=7;
+  if(p.k==="K"){
+   defend+=Math.max(0,7-Math.abs(y-homeGoalY))*1.5;
+   if(x>=4&&x<=7&&Math.abs(y-homeGoalY)<=1)defend+=4;
+  }
+  return defend+centerBonus*.35;
+ }
+ const distance=Math.abs(x-cp.x)+Math.abs(y-cp.y);
+ return Math.max(0,14-distance*1.25)+Math.max(0,7-y)*.35+centerBonus;
+}
 function aiMoveScore(p,x,y,cp,lev){
  let score;
+ score+=aiTacticalPositionScore(p,x,y,cp,lev);
  if(ball.owner===p.id)score=30-Math.abs(y);
  else if(cp&&cp.t==="B")score=15-Math.abs(x-cp.x)-Math.abs(y-cp.y);
  else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);

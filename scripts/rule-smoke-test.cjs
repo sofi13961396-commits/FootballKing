@@ -9,6 +9,7 @@ const localModeChecks = [
   ["passes use open straight or diagonal lanes up to six cells", html.includes("function legalPass(p,receiver)") && html.includes("distance<=6")],
   ["shots use a shared goalkeeper save rule", html.includes("function goalkeeperSaves(defendingTeam,x,y)") && html.includes("function legalShot(p,x,y,team=turn)")],
   ["ball animation failure cannot interrupt a move or pass", html.includes('if(typeof ballFx.animate!=="function"){ballFx.remove();return}') && html.includes("catch(e){ballFx.remove()}")],
+  ["AI evaluates attack, support, defensive lanes and goalkeeper position", html.includes("function aiTacticalPositionScore(p,x,y,cp,lev)") && html.includes("blocksShotLine(cp,x,y,gx)") && html.includes("aiTacticalPositionScore(p,x,y,cp,lev)")],
   ["player-specific turn labels", html.includes("function turnDisplay(team)")],
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
   ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
