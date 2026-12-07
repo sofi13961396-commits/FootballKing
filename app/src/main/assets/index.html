@@ -235,7 +235,27 @@ html,body{ -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision 
 @media(min-width:700px){.stadium-shell{padding:20px 18px 22px}.board{padding:12px;border-width:4px}.cell{font-size:clamp(22px,2.4vw,31px)}.piece3d{filter:drop-shadow(0 6px 4px #08130f) drop-shadow(0 0 7px #ffffff20)}}
 @media(max-width:520px){.stadium-shell{box-shadow:0 13px 28px #000a,inset 0 0 22px #d8b45a20}.board{box-shadow:0 15px 28px #000a,0 0 0 3px #d5b66e20,inset 0 2px 0 #fff2}}
 
-.flight-ball{border-radius:50%;text-shadow:0 1px 2px #111;will-change:transform,filter}.flight-ball.shot-flight{font-size:27px;filter:drop-shadow(0 0 7px #ffe08a) drop-shadow(0 5px 5px #000c)}.flight-ball.pass-flight{font-size:25px;filter:drop-shadow(0 0 5px #9bd5ff) drop-shadow(0 4px 4px #000b)}.cell.legal{position:relative;z-index:5;box-shadow:inset 0 0 0 2px #ffe18a,0 0 10px #ffe18a66}.cell.legal:after{content:"";position:absolute;width:18%;height:18%;border-radius:50%;background:#fff1b8;box-shadow:0 0 8px #fff1b8;pointer-events:none}</style></head>
+.flight-ball{border-radius:50%;text-shadow:0 1px 2px #111;will-change:transform,filter}.flight-ball.shot-flight{font-size:27px;filter:drop-shadow(0 0 7px #ffe08a) drop-shadow(0 5px 5px #000c)}.flight-ball.pass-flight{font-size:25px;filter:drop-shadow(0 0 5px #9bd5ff) drop-shadow(0 4px 4px #000b)}.cell.legal{position:relative;z-index:5;box-shadow:inset 0 0 0 2px #ffe18a,0 0 10px #ffe18a66}.cell.legal:after{content:"";position:absolute;width:18%;height:18%;border-radius:50%;background:#fff1b8;box-shadow:0 0 8px #fff1b8;pointer-events:none}
+/* Stadium and menu polish: selectable pitch palettes and compact settings */
+.kit-settings[hidden],.visual-settings[hidden]{display:none!important}
+.visual-settings{display:grid;gap:8px;margin:8px 0 12px;padding:12px;border:1px solid #b89451;border-radius:15px;background:linear-gradient(145deg,#1b304b,#0b1729);box-shadow:0 10px 24px #0006}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 9px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12}
+.setting-row strong,.setting-row small{display:block}.setting-row strong{font-size:12px;color:#f5e4bd}.setting-row small,.setting-note{font-size:10px;color:#b8c5d5;margin-top:4px;line-height:1.6}
+.setting-row select{max-width:52%;padding:8px 9px;background:#263d58;color:#fff;border:1px solid #987b4b;border-radius:8px;font:11px Tahoma}
+.setting-row .utility{min-width:120px;padding:9px 10px}
+.setting-note{padding:7px 4px 0}
+body[data-pitch="striped"] .light{background:linear-gradient(145deg,#9bc96b,#78ad48 55%,#649b3c)!important}
+body[data-pitch="striped"] .dark{background:linear-gradient(145deg,#347b37,#28662f 60%,#20562b)!important}
+body[data-pitch="striped"] .grid{background:repeating-linear-gradient(90deg,#ffffff0b 0 8.33%,#00000008 8.33% 16.66%)}
+body[data-pitch="night"] .light{background:linear-gradient(145deg,#398c78,#26705f 55%,#1b5b52)!important}
+body[data-pitch="night"] .dark{background:linear-gradient(145deg,#14564f,#0e4544 60%,#0b383b)!important}
+body[data-pitch="night"] .board{background:linear-gradient(145deg,#174b49,#071e29 75%);box-shadow:0 24px 42px #000c,0 0 28px #38d7c455,inset 0 0 0 2px #78e7d044}
+body[data-pitch="night"] .stadium-shell{border-color:#53c9b5;background-color:#071b2a;box-shadow:0 18px 38px #000c,0 0 24px #24c7bd33}
+body[data-pitch="royal"] .light{background:linear-gradient(145deg,#6eaa69,#4b8954 55%,#367248)!important}
+body[data-pitch="royal"] .dark{background:linear-gradient(145deg,#285d4c,#1d4b42 60%,#143a38)!important}
+body[data-pitch="royal"] .board{background:linear-gradient(145deg,#274d43,#0a2528 72%);border-color:#e4c36e}
+@media(max-width:440px){.setting-row{align-items:flex-start;flex-direction:column}.setting-row select,.setting-row .utility{max-width:none;width:100%}.main-nav{gap:4px}.nav-btn{font-size:9px}}
+</style></head>
 <body>
 <header><h1>♛ فوتبال شاه ♛</h1><small>فکر شطرنجی، گل فوتبالی!</small></header>
 <div class="wrap">
@@ -245,7 +265,13 @@ html,body{ -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision 
  <div class="clock"><small>زمان مسابقه</small><strong id="clock">07:00</strong><small id="turnno">حرکت ۱</small></div>
  <div class="team red"><span class="team-crest" aria-hidden="true">♜</span>قرمز<strong id="rs">0</strong><small id="rt">منتظر نوبت</small></div>
 </div>
-<div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره روی یک گوشی</option></select><label id="levelLabel" for="level">هوش:</label><select id="level"><option value="1">۱ · مبتدی</option><option value="2">۲ · خیلی آسان</option><option value="3">۳ · آسان</option><option value="4">۴ · معمولی</option><option value="5" selected>۵ · متوسط</option><option value="6">۶ · نیمه‌حرفه‌ای</option><option value="7">۷ · حرفه‌ای</option><option value="8">۸ · پیشرفته</option><option value="9">۹ · استاد</option><option value="10">۱۰ · قهرمان</option></select><span id="phase">در جریان</span></div><div class="kit-settings"><label for="teamKit">لباس و نشان تیم‌ها:</label><select id="teamKit"><option value="royal">سلطنتی آبی و قرمز</option><option value="classic">کلاسیک سفید و زرشکی</option><option value="emerald">زمردی و طلایی</option></select><span>تغییر ظاهر برای هر دو تیم</span></div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div><div class="progress-card" id="progressCard" hidden><div class="progress-head"><strong id="rankName">بازیکن تازه‌کار</strong><span id="xpValue">۰ امتیاز تجربه</span></div><div class="progress-track"><span id="xpBar"></span></div><div class="progress-note" id="rankHint">با هر مسابقه تجربه بگیر و رتبه‌ات را بالا ببر.</div><div class="medals" id="medals"></div></div>
+<div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره روی یک گوشی</option></select><label id="levelLabel" for="level">هوش:</label><select id="level"><option value="1">۱ · مبتدی</option><option value="2">۲ · خیلی آسان</option><option value="3">۳ · آسان</option><option value="4">۴ · معمولی</option><option value="5" selected>۵ · متوسط</option><option value="6">۶ · نیمه‌حرفه‌ای</option><option value="7">۷ · حرفه‌ای</option><option value="8">۸ · پیشرفته</option><option value="9">۹ · استاد</option><option value="10">۱۰ · قهرمان</option></select><span id="phase">در جریان</span></div><div class="section-cap" id="kitTitle">لباس و نشان تیم‌ها</div><div class="kit-settings" id="kitSettings" hidden><label for="teamKit">سبک لباس:</label><select id="teamKit"><option value="royal">سلطنتی آبی و قرمز</option><option value="classic">کلاسیک سفید و زرشکی</option><option value="emerald">زمردی و طلایی</option></select><span>تغییر ظاهر هر دو تیم</span></div>
+<div class="section-cap" id="visualTitle">تنظیمات صدا و زمین</div><div class="visual-settings" id="visualSettings" hidden>
+ <div class="setting-row"><div><strong>نوع چمن زمین</strong><small>ظاهر زمین مسابقه را انتخاب کن</small></div><select id="pitchStyle"><option value="emerald">چمن طبیعی</option><option value="striped">چمن راه‌راه حرفه‌ای</option><option value="night">چمن شبانه</option><option value="royal">زمین جام سلطنتی</option></select></div>
+ <div class="setting-row"><div><strong>موسیقی پس‌زمینه</strong><small>موسیقی ساخته‌شده مخصوص فوتبال شاه</small></div><button class="utility" id="musicToggle" aria-pressed="false">♫ موسیقی خاموش</button></div>
+ <div class="setting-row"><div><strong>سبک موسیقی</strong><small>حال‌وهوای صدای مسابقه</small></div><select id="musicStyle"><option value="royal">حماسی سلطنتی</option><option value="stadium">هیجان ورزشگاه</option><option value="calm">آرام و تمرکزی</option></select></div>
+ <div class="setting-note">صدای حرکت، پاس، شوت، سوت و گل از دکمه «صدا» کنترل می‌شود. برای شروع موسیقی، یک‌بار آن را روشن کن.</div>
+</div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div><div class="progress-card" id="progressCard" hidden><div class="progress-head"><strong id="rankName">بازیکن تازه‌کار</strong><span id="xpValue">۰ امتیاز تجربه</span></div><div class="progress-track"><span id="xpBar"></span></div><div class="progress-note" id="rankHint">با هر مسابقه تجربه بگیر و رتبه‌ات را بالا ببر.</div><div class="medals" id="medals"></div></div>
 <div class="section-cap">زمین مسابقه</div><div class="status" id="msg" aria-live="polite">یک مهره آبی انتخاب کن.</div><div class="settings possession" id="possession">توپ: آزاد در مرکز زمین</div>
 <div class="camera-hint" id="cameraHint">چرخش لمسی: دو انگشت را روی زمین بگذار و بکش؛ با نزدیک و دورکردن انگشت‌ها بزرگ‌نمایی کن.</div><div class="stadium-shell"><div class="board"><div class="goal-label">دروازه قرمز · منطقه گل</div><div class="goal-mouth"></div><div class="grid" id="grid"></div><div class="goal-mouth bottom"></div><div class="goal-label">منطقه گل · دروازه آبی</div></div></div>
 <div class="controls">
@@ -261,8 +287,12 @@ html,body{ -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision 
 <script>
 const SYMBOL={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
 const LABEL={K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"};
-let audioCtx=null,audioEnabled=false,musicTimer=null,musicStep=0;
-const musicNotes=[196,220,261.63,293.66,261.63,220,174.61,196];
+let audioCtx=null,audioEnabled=false,musicEnabled=false,musicTimer=null,musicStep=0,musicStyle="royal";
+const MUSIC_THEMES={
+ royal:[196,246.94,293.66,392,349.23,293.66,246.94,220],
+ stadium:[130.81,164.81,196,261.63,196,164.81,146.83,174.61],
+ calm:[174.61,196,220,261.63,220,196,164.81,174.61]
+};
 function audioReady(){if(!audioCtx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;audioCtx=new C()}if(audioCtx.state==="suspended")audioCtx.resume();return true}
 function tone(freq,duration=.12,wave="sine",volume=.035,delay=0){if(!audioEnabled||!audioReady())return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(volume,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.03)}
 function playFx(kind){if(!audioEnabled||!audioReady())return;
@@ -277,13 +307,20 @@ function playFx(kind){if(!audioEnabled||!audioReady())return;
 }
 function whistleFx(){if(!audioEnabled||!audioReady())return;[0,.34].forEach((delay,i)=>{const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.setValueAtTime(i?1850:1650,t);o.frequency.linearRampToValueAtTime(i?2050:1900,t+.18);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.035,t+.035);g.gain.setValueAtTime(.03,t+.2);g.gain.exponentialRampToValueAtTime(.0001,t+.29);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+.31)})}
 function crowdFx(){if(!audioEnabled||!audioReady())return;const len=Math.floor(audioCtx.sampleRate*1.35),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),data=buf.getChannelData(0);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*(.35+Math.random()*.65);const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain(),t=audioCtx.currentTime;src.buffer=buf;filter.type="lowpass";filter.frequency.value=1050;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.22);g.gain.setValueAtTime(.04,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+1.32);src.connect(filter);filter.connect(g);g.connect(audioCtx.destination);src.start(t);src.stop(t+1.36)}
-function musicLoop(){if(!audioEnabled)return;const n=musicNotes[musicStep%musicNotes.length];tone(n,.42,"sine",.012);tone(n/2,.5,"triangle",.009,.02);musicStep++;musicTimer=setTimeout(musicLoop,480)}
-function setAudio(on){audioEnabled=!!on;const b=$("audioToggle");if(b){b.textContent=audioEnabled?"🔊 صدا: روشن":"🔇 صدا: خاموش";b.setAttribute("aria-pressed",String(audioEnabled))}
- if(audioEnabled){if(audioReady()&&!musicTimer)musicLoop()}else{clearTimeout(musicTimer);musicTimer=null}}
+function musicTone(freq,duration=.48,wave="sine",volume=.009,delay=0){if(!musicEnabled||!audioReady())return;const t=audioCtx.currentTime+delay,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(volume,t+.08);g.gain.setValueAtTime(volume*.8,t+duration*.55);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration+.02)}
+function musicLoop(){if(!musicEnabled)return;const notes=MUSIC_THEMES[musicStyle]||MUSIC_THEMES.royal,n=notes[musicStep%notes.length];musicTone(n,.58,"triangle",musicStyle==="stadium"?.012:.008);if(musicStep%2===0)musicTone(n/2,.72,"sine",.008,.015);musicTone(notes[(musicStep+3)%notes.length]*1.5,.32,"sine",.003,.12);if(musicStyle==="stadium"&&musicStep%2===0)musicTone(65.4,.16,"triangle",.012,.03);musicStep++;musicTimer=setTimeout(musicLoop,musicStyle==="stadium"?390:560)}
+function setMusic(on){musicEnabled=!!on;const b=$("musicToggle");if(b){b.textContent=musicEnabled?"♫ موسیقی روشن":"♫ موسیقی خاموش";b.setAttribute("aria-pressed",String(musicEnabled))}if(musicEnabled){if(audioReady()&&!musicTimer)musicLoop()}else{clearTimeout(musicTimer);musicTimer=null}}
+function setAudio(on){audioEnabled=!!on;const b=$("audioToggle");if(b){b.textContent=audioEnabled?"🔊 افکت‌ها: روشن":"🔇 افکت‌ها: خاموش";b.setAttribute("aria-pressed",String(audioEnabled))}if(audioEnabled)audioReady()}
 
 
 const $=id=>document.getElementById(id);
 $("audioToggle").onclick=()=>setAudio(!audioEnabled);
+$("musicToggle").onclick=()=>setMusic(!musicEnabled);
+function applyPitch(value,save=true){const styles=["emerald","striped","night","royal"],pitch=styles.includes(value)?value:"emerald";$("pitchStyle").value=pitch;document.body.setAttribute("data-pitch",pitch);if(save){try{localStorage.setItem("fk_pitch_style",pitch)}catch(e){say("ذخیره نوع زمین انجام نشد.")}}}
+function loadPitch(){let pitch="emerald";try{pitch=localStorage.getItem("fk_pitch_style")||"emerald"}catch(e){}applyPitch(pitch,false)}
+loadPitch();$("pitchStyle").onchange=()=>applyPitch($("pitchStyle").value);
+function applyMusicStyle(value,save=true){musicStyle=["royal","stadium","calm"].includes(value)?value:"royal";$("musicStyle").value=musicStyle;musicStep=0;if(save){try{localStorage.setItem("fk_music_style",musicStyle)}catch(e){}}}
+let savedMusicStyle="royal";try{savedMusicStyle=localStorage.getItem("fk_music_style")||"royal"}catch(e){}applyMusicStyle(savedMusicStyle,false);$("musicStyle").onchange=()=>{applyMusicStyle($("musicStyle").value);if(musicEnabled){clearTimeout(musicTimer);musicTimer=null;musicLoop()}};
 const other=t=>t==="B"?"R":"B";
 function formation(){return [
 {id:"BK",t:"B",k:"K",x:5,y:0},{id:"BR",t:"B",k:"R",x:2,y:1},{id:"BQ",t:"B",k:"Q",x:6,y:1},{id:"BB",t:"B",k:"B",x:3,y:1},{id:"BN",t:"B",k:"N",x:8,y:1},{id:"BP1",t:"B",k:"P",x:4,y:2},{id:"BP2",t:"B",k:"P",x:7,y:2},
@@ -408,6 +445,8 @@ const KIT_OPTIONS=["royal","classic","emerald"];
 function applyTeamKit(value,save=true){const kit=KIT_OPTIONS.includes(value)?value:"royal";$("teamKit").value=kit;document.body.setAttribute("data-kit",kit);if(save){try{localStorage.setItem("fk_team_kit",kit)}catch(e){say("ذخیره لباس تیم‌ها ممکن نشد.")}}}
 function loadTeamKit(){let kit="royal";try{kit=localStorage.getItem("fk_team_kit")||"royal"}catch(e){}applyTeamKit(kit,false)}
 loadTeamKit();$("teamKit").onchange=()=>applyTeamKit($("teamKit").value);
+function openPanel(which){const settings=which==="settings";$("matchSettings").hidden=!settings;$("kitSettings").hidden=!settings;$("visualSettings").hidden=!settings;$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="nav"+which.charAt(0).toUpperCase()+which.slice(1)));if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(settings)$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
+
 syncModeControls();$("playMode").onchange=()=>{let next=$("playMode").value;if(confirm("تغییر حالت بازی، مسابقه فعلی را از نو شروع می‌کند. ادامه می‌دهی؟")){configuredPlayMode=next;syncModeControls();restart()}else $("playMode").value=configuredPlayMode};$("level").onchange=()=>say("سطح هوش تغییر کرد؛ مسابقه را از نو شروع کن.");
 setInterval(()=>{if(!paused&&!finished){seconds=Math.max(0,seconds-1);updateClock();if(seconds===0)finish()}},1000);
 
@@ -566,7 +605,6 @@ $("cupStart").onclick=startCup;
 $("cupReset").onclick=()=>{if(confirm("جام فعلی از ابتدا شروع شود؟")){cupState={round:0,wins:0,status:"ready"};saveCup();showCup();say("جام شاه برای شروع دوباره آماده شد.")}};
 loadCup();showCup();
 
-function openPanel(which){$("matchSettings").hidden=which!=="settings";$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="nav"+which.charAt(0).toUpperCase()+which.slice(1)));if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(which==="settings")$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
 $("nav3D").onclick=()=>{window.location.href="three-d-renderer.html"};$("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="navAcademy"));tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");$("navMatch").classList.add("current");
 try{if(!localStorage.getItem("fk_tutorial_seen"))showLesson()}catch(e){}
 </script></body></html>
