@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const vm = require("node:vm");
 const html = fs.readFileSync("app/src/main/assets/index.html", "utf8");
+const renderer = fs.readFileSync("app/src/main/assets/three-d-renderer.html", "utf8");
 const svg = fs.readFileSync("app/src/main/assets/stadium-atmosphere.svg", "utf8");
 const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
@@ -49,7 +50,7 @@ const visualChecks = [
   ["integrated WebGL canvas is part of the live match screen", html.includes('id="game3DCanvas"') && html.includes('function initIntegrated3D()')],
   ["3D pieces read the live game state and queen-free piece types", html.includes("for(const p of pieces)") && html.includes('({K:"شاه",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})')],
   ["balanced chess-like lineup has eight pieces per team and no queen", html.includes('id:"BR1"') && html.includes('id:"BR2"') && html.includes('id:"BN1"') && html.includes('id:"BN2"') && html.includes('id:"BB1"') && html.includes('id:"BB2"') && html.includes('initial.every(p=>p.k!=="Q")')],
-  ["3D showcase uses the new queen-free eight-piece formation", html.includes("[0,4.0,'سرباز']") && html.includes("[0,-4.0,'سرباز']") && !html.includes("1.5,2.9,'وزیر'")],
+  ["3D showcase uses the new queen-free eight-piece formation", renderer.includes("[0,4.0,'سرباز']") && renderer.includes("[0,-4.0,'سرباز']") && !renderer.includes("1.5,2.9,'وزیر'")],
   ["3D board taps call the existing game-rule tap handler", html.includes("canvas.addEventListener(\"pointerup\"") && html.includes("tap(best.x,best.y)") && html.includes("if(!moved)pick(x,y)")],
   ["3D camera supports touch rotation and zoom", html.includes("yaw+=dx*.008") && html.includes("zoom=clamp(zoom+dy*.035,11,24)")],
   ["3D view can return to the 2D board", html.includes('document.body.removeAttribute("data-game-view")') && html.includes('بازگشت به دوبعدی')],
