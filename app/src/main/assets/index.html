@@ -323,7 +323,8 @@ function aiPassScore(cp,receiver){
  return score;
 }
 function blocksShotLine(cp,x,y,gx){
- const dx=gx-cp.x,dy=-cp.y,px=x-cp.x,py=y-cp.y;
+ const goalY=cp.t==="B"?9:0;
+ const dx=gx-cp.x,dy=goalY-cp.y,px=x-cp.x,py=y-cp.y;
  const cross=dx*py-dy*px,dot=dx*px+dy*py,len2=dx*dx+dy*dy;
  return cross===0&&dot>0&&dot<len2;
 }
@@ -340,7 +341,8 @@ function aiMoveScore(p,x,y,cp,lev){
  if(ball.owner==="B"&&cp){
   let blockedLanes=0;
   for(let gx=4;gx<=7;gx++){
-   const dx=gx-cp.x,dy=-cp.y,steps=Math.max(Math.abs(dx),Math.abs(dy));
+   const goalY=cp.t==="B"?9:0;
+   const dx=gx-cp.x,dy=goalY-cp.y,steps=Math.max(Math.abs(dx),Math.abs(dy));
    if(!steps||(dx!==0&&dy!==0&&Math.abs(dx)!==Math.abs(dy)))continue;
    const sx=Math.sign(dx),sy=Math.sign(dy);let clear=true;
    for(let step=1;step<steps;step++){
