@@ -39,6 +39,9 @@ const cupChecks = [
 ];
 
 const visualChecks = [
+  ["sculpted player pieces with reflective material highlights", html.includes(".piece3d:after") && html.includes("premiumPieceGlow")],
+  ["textured pitch cells and patterned 3D football", html.includes("repeating-linear-gradient(118deg") && html.includes('class="ball3d" role="img"') && html.includes(".ball-panel")],
+
   ["stadium floodlight and ambient lighting", html.includes(".stadium-shell:after") && html.includes("mix-blend-mode:screen")],
   ["raised tactile piece bases and depth", html.includes("radial-gradient(ellipse at 50% 35%,#fff6") && html.includes("0 9px 11px #000c")],
   ["premium goal net and selected-piece feedback", html.includes(".goal-mouth{height:29px") && html.includes("@keyframes selectedPulse")],
