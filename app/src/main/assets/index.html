@@ -246,7 +246,7 @@ function runRuleChecks(){
   pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
   check("هوش قرمز به سمت دروازه حریف",()=>aiMoveScore(pieces[1],4,2,pieces[0],5)>aiMoveScore(pieces[1],4,8,pieces[0],5));
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redDefender",t:"R",k:"P",x:2,y:2}];ball={x:5,y:5,owner:"blueCarrier"};
-  check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,2,5)&&!blocksShotLine(pieces[0],2,2,5));
+  check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,7,5)&&!blocksShotLine(pieces[0],2,7,5));
   pieces=[{id:"passCarrier",t:"R",k:"R",x:5,y:7},{id:"riskyReceiver",t:"R",k:"P",x:5,y:5},{id:"safeReceiver",t:"R",k:"P",x:3,y:5},{id:"blueRook",t:"B",k:"R",x:5,y:2}];
   check("هوش قرمز پاس امن‌تر را ترجیح می‌دهد",()=>aiPassScore(pieces[0],pieces[2])>aiPassScore(pieces[0],pieces[1]));
   pieces=[{id:"threatenedCarrier",t:"R",k:"R",x:5,y:7},{id:"blueRook",t:"B",k:"R",x:5,y:2}];ball={x:5,y:7,owner:"threatenedCarrier"};
@@ -331,14 +331,14 @@ function blocksShotLine(cp,x,y,gx){
 function aiMoveScore(p,x,y,cp,lev){
  let score;
  if(ball.owner===p.id)score=30-Math.abs(y);
- else if(ball.owner==="B"&&cp)score=15-Math.abs(x-cp.x)-Math.abs(y-cp.y);
+ else if(cp&&cp.t==="B")score=15-Math.abs(x-cp.x)-Math.abs(y-cp.y);
  else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);
  else score=8-y;
  if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
- if(ball.owner==="B"&&cp)score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
+ if(cp&&cp.t==="B")score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
- if(ball.owner==="R"&&cp&&p.id!==cp.id)score+=Math.max(0,10-Math.abs(x-cp.x)-Math.abs(y-cp.y))*0.7;
- if(ball.owner==="B"&&cp){
+ if(cp&&cp.t==="R"&&p.id!==cp.id)score+=Math.max(0,10-Math.abs(x-cp.x)-Math.abs(y-cp.y))*0.7;
+ if(cp&&cp.t==="B"){
   let blockedLanes=0;
   for(let gx=4;gx<=7;gx++){
    const goalY=cp.t==="B"?9:0;
