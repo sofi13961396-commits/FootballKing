@@ -21,7 +21,7 @@ button:disabled{opacity:.5}
 /* Royal match presentation */
 body{background:radial-gradient(ellipse at 50% -18%,#6e7890 0,#253b59 22%,#0b172a 62%,#050b15 100%);background-attachment:fixed}
 header{padding:18px 8px 11px;position:relative}
-.main-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}
+.main-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:0 0 12px}
 .nav-btn{border:1px solid #b89451;background:linear-gradient(145deg,#203958,#101e32);color:#f7e9c5;border-radius:11px;padding:9px 3px;font:700 11px Tahoma;box-shadow:0 5px 13px #0005;min-height:48px}
 .nav-btn span{display:block;font-size:17px;margin-bottom:3px;color:#edca7b}
 .nav-btn:active{transform:translateY(1px);filter:brightness(1.2)}
@@ -162,7 +162,7 @@ header small{color:#e4d4ad}
 <body>
 <header><h1>♛ فوتبال شاه ♛</h1><small>فکر شطرنجی، گل فوتبالی!</small></header>
 <div class="wrap">
-<nav class="main-nav" aria-label="منوی اصلی"><button class="nav-btn" id="navMatch"><span>⚽</span>مسابقه</button><button class="nav-btn" id="navSettings"><span>⚙</span>تنظیمات</button><button class="nav-btn" id="navAcademy"><span>♛</span>آموزش</button><button class="nav-btn" id="navStats"><span>🏆</span>کارنامه</button></nav>
+<nav class="main-nav" aria-label="منوی اصلی"><button class="nav-btn" id="navMatch"><span>⚽</span>مسابقه</button><button class="nav-btn" id="navSettings"><span>⚙</span>تنظیمات</button><button class="nav-btn" id="navAcademy"><span>♛</span>آموزش</button><button class="nav-btn" id="navStats"><span>🏆</span>کارنامه</button><button class="nav-btn" id="nav3D"><span>◇</span>نمای سه‌بعدی</button></nav>
 <div class="topbar">
  <div class="team blue">آبی<strong id="bs">0</strong><small id="bt">نوبت آبی</small></div>
  <div class="clock"><small>زمان مسابقه</small><strong id="clock">07:00</strong><small id="turnno">حرکت ۱</small></div>
@@ -430,6 +430,6 @@ $("tClose").onclick=closeLesson;
 $("resetRecord").onclick=()=>{if(confirm("کارنامه مسابقات پاک شود؟")){try{localStorage.removeItem("fk_record");showStats();say("کارنامه پاک شد.")}catch(e){say("پاک‌کردن کارنامه در این دستگاه ممکن نشد.")}}};
 showStats();restart();runRuleChecks();
 function openPanel(which){$("matchSettings").hidden=which!=="settings";$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="nav"+which.charAt(0).toUpperCase()+which.slice(1)));if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(which==="settings")$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
-$("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="navAcademy"));tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");$("navMatch").classList.add("current");
+$("nav3D").onclick=()=>{window.location.href="three-d-renderer.html"};$("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="navAcademy"));tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");$("navMatch").classList.add("current");
 try{if(!localStorage.getItem("fk_tutorial_seen"))showLesson()}catch(e){}
 </script></body></html>
