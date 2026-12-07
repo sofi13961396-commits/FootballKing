@@ -286,7 +286,7 @@ body[data-game-view="3d"] #game3DCanvas{display:block}
 <div class="wrap">
 <nav class="main-nav" aria-label="منوی اصلی"><button class="nav-btn" id="navMatch"><span>⚽</span>مسابقه</button><button class="nav-btn" id="navSettings"><span>⚙</span>تنظیمات</button><button class="nav-btn" id="navAcademy"><span>♛</span>آموزش</button><button class="nav-btn" id="navStats"><span>🏆</span>کارنامه</button><button class="nav-btn" id="nav3D"><span>◇</span>نمای سه‌بعدی</button></nav>
 <div class="topbar">
- <div class="team blue"><span class="team-crest" aria-hidden="true">♛</span>آبی<strong id="bs">0</strong><small id="bt">نوبت آبی</small></div>
+ <div class="team blue"><span class="team-crest" aria-hidden="true">♞</span>آبی<strong id="bs">0</strong><small id="bt">نوبت آبی</small></div>
  <div class="clock"><small>زمان مسابقه</small><strong id="clock">07:00</strong><small id="turnno">حرکت ۱</small></div>
  <div class="team red"><span class="team-crest" aria-hidden="true">♜</span>قرمز<strong id="rs">0</strong><small id="rt">منتظر نوبت</small></div>
 </div>
@@ -305,13 +305,13 @@ body[data-game-view="3d"] #game3DCanvas{display:block}
 <div class="tools"><button class="utility" id="audioToggle" aria-pressed="false">🔇 صدا: خاموش</button><button class="utility" id="pause">توقف موقت</button><button class="utility" id="cancel">لغو انتخاب</button><button class="utility" id="restart">شروع دوباره</button><button class="utility" id="camera">چرخش دوربین</button></div>
 <div class="tools" style="margin-top:8px"><button class="utility" id="tutorialBtn">آموزش بازی</button><button class="utility" id="resetRecord">پاک‌کردن کارنامه</button></div><div class="section-cap">رقابت‌های ویژه</div><div class="tools"><button class="utility" id="cupToggle">🏆 جام قهرمانی</button></div><div class="cup-card" id="cupPanel" hidden><div class="cup-title"><span>♛ جام شاه</span><span id="cupStatus">آماده شروع</span></div><div class="cup-sub" id="cupHint">سه مسابقه پیاپی را ببر و جام قهرمانی فوتبال شاه را به دست بیاور.</div><div class="cup-rounds"><div class="cup-round" id="cupRound0">۱ · نیمه‌نهایی</div><div class="cup-round" id="cupRound1">۲ · فینال</div><div class="cup-round" id="cupRound2">۳ · قهرمانی</div></div><div class="cup-actions"><button class="utility" id="cupStart">شروع جام</button><button class="utility" id="cupReset">شروع از اول</button></div></div>
 <div class="section-cap">گزارش مسابقه</div><div class="history" id="historyPanel" hidden><h3>آخرین رویدادهای مسابقه</h3><ol id="history"><li>مسابقه آماده است.</li></ol></div>
-<div class="legend">شاه ♚ دروازه‌بان | وزیر ♛ بازی‌ساز | رخ ♜ مدافع | فیل ♝ فنی | اسب ♞ نفوذی | سرباز ♟ پشتیبان<br>تکل برای هر دو تیم یکسان است: مدافع باید در یکی از هشت خانه مجاور صاحب توپ باشد؛ در نوبت خودش توپ را می‌گیرد و هر حرکت فقط یک نوبت مصرف می‌کند.</div>
+<div class="legend">ترکیب هر تیم: شاه ♚ دروازه‌بان | دو رخ ♜ مدافع | دو اسب ♞ نفوذی | دو فیل ♝ بازی‌ساز | یک سرباز ♟ پشتیبان<br>بدون وزیر؛ هر مهره نقش مشخص و فرصت بازی دارد. تکل برای هر دو تیم یکسان است: مدافع باید در یکی از هشت خانه مجاور صاحب توپ باشد؛ در نوبت خودش توپ را می‌گیرد و هر حرکت فقط یک نوبت مصرف می‌کند.</div>
 <div class="notice">نسخه آزمایشی آفلاین — دو نفر روی یک گوشی<br><span id="ruleHealth">در حال بررسی قوانین…</span></div><div class="tutorial" id="tutorial"><div class="tutorial-card"><h2 id="tTitle">آکادمی فوتبال شاه</h2><p id="tText"></p><div><button class="utility" id="tPrev">قبلی</button><button class="utility" id="tNext">بعدی</button><button class="utility" id="tClose">بستن آموزش</button></div></div></div>
 </div>
 <div class="goal-celebration" id="goalCelebration" role="status" aria-live="assertive" aria-hidden="true"><div class="goal-celebration-card"><span class="goal-celebration-ball">⚽</span><strong class="goal-celebration-title">گــــل!</strong><span class="goal-celebration-team" id="goalCelebrationTeam">تیم آبی</span></div></div>
 <script>
-const SYMBOL={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
-const LABEL={K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"};
+const SYMBOL={K:"♚",R:"♜",B:"♝",N:"♞",P:"♟"};
+const LABEL={K:"شاه",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"};
 let FK3D=null;
 let audioCtx=null,audioEnabled=false,musicEnabled=false,musicTimer=null,musicStep=0,musicStyle="royal";
 const MUSIC_THEMES={
@@ -349,8 +349,16 @@ function applyMusicStyle(value,save=true){musicStyle=["royal","stadium","calm"].
 let savedMusicStyle="royal";try{savedMusicStyle=localStorage.getItem("fk_music_style")||"royal"}catch(e){}applyMusicStyle(savedMusicStyle,false);$("musicStyle").onchange=()=>{applyMusicStyle($("musicStyle").value);if(musicEnabled){clearTimeout(musicTimer);musicTimer=null;musicLoop()}};
 const other=t=>t==="B"?"R":"B";
 function formation(){return [
-{id:"BK",t:"B",k:"K",x:5,y:0},{id:"BR",t:"B",k:"R",x:2,y:1},{id:"BQ",t:"B",k:"Q",x:6,y:1},{id:"BB",t:"B",k:"B",x:3,y:1},{id:"BN",t:"B",k:"N",x:8,y:1},{id:"BP1",t:"B",k:"P",x:4,y:2},{id:"BP2",t:"B",k:"P",x:7,y:2},
-{id:"RK",t:"R",k:"K",x:6,y:9},{id:"RR",t:"R",k:"R",x:9,y:8},{id:"RB",t:"R",k:"B",x:8,y:8},{id:"RQ",t:"R",k:"Q",x:5,y:8},{id:"RN",t:"R",k:"N",x:3,y:8},{id:"RP1",t:"R",k:"P",x:7,y:7},{id:"RP2",t:"R",k:"P",x:4,y:7}
+{id:"BK",t:"B",k:"K",x:5,y:0},
+{id:"BR1",t:"B",k:"R",x:2,y:1},{id:"BR2",t:"B",k:"R",x:9,y:1},
+{id:"BB1",t:"B",k:"B",x:4,y:1},{id:"BB2",t:"B",k:"B",x:7,y:1},
+{id:"BN1",t:"B",k:"N",x:3,y:2},{id:"BN2",t:"B",k:"N",x:8,y:2},
+{id:"BP",t:"B",k:"P",x:5,y:3},
+{id:"RK",t:"R",k:"K",x:6,y:9},
+{id:"RR1",t:"R",k:"R",x:9,y:8},{id:"RR2",t:"R",k:"R",x:2,y:8},
+{id:"RB1",t:"R",k:"B",x:7,y:8},{id:"RB2",t:"R",k:"B",x:4,y:8},
+{id:"RN1",t:"R",k:"N",x:8,y:7},{id:"RN2",t:"R",k:"N",x:3,y:7},
+{id:"RP",t:"R",k:"P",x:6,y:6}
 ]}
 let cameraMode=0,tutorialStep=0,tutorialWasPaused=false,goalCelebrationTimer=null;let pieces=formation(),ball={x:5,y:4,owner:null},turn="B",selected=null,mode="move",scores={B:0,R:0},moveNo=1,seconds=420,paused=false,finished=false,events=[],aiBusy=false,aiTimer=null;
 function at(x,y){return pieces.find(p=>p.x===x&&p.y===y)}
@@ -363,7 +371,6 @@ function geometry(p,x,y,kind="move"){let dx=Math.abs(x-p.x),dy=Math.abs(y-p.y),f
  if(p.k==="N")return(dx===1&&dy===2)||(dx===2&&dy===1);
  if(p.k==="R")return dx===0||dy===0;
  if(p.k==="B")return dx===dy;
- if(p.k==="Q")return dx===dy||dx===0||dy===0;
  if(p.k==="P")return kind==="pass"?(sy===forward&&dx<=1):(kind==="move"&&dx===0&&sy===forward);
  return false}
 function legalMove(p,x,y){return x>=0&&x<12&&y>=0&&y<10&&!at(x,y)&&geometry(p,x,y)&&pathClear(p,x,y)}
@@ -377,15 +384,19 @@ function runRuleChecks(){
   pieces=[{id:"b",t:"B",k:"B",x:2,y:2}];let bishop=pieces[0];check("حرکت فیل",()=>geometry(bishop,5,5));pieces.push({id:"block",t:"R",k:"P",x:3,y:3});check("انسداد فیل",()=>!pathClear(bishop,5,5));
   pieces=[{id:"n",t:"B",k:"N",x:2,y:2},{id:"block",t:"R",k:"P",x:3,y:3}];check("پرش اسب",()=>geometry(pieces[0],3,4)&&pathClear(pieces[0],3,4));
   pieces=[{id:"k",t:"B",k:"K",x:2,y:2}];check("حرکت شاه",()=>geometry(pieces[0],3,3)&&!geometry(pieces[0],4,2));
-  pieces=[{id:"q",t:"B",k:"Q",x:2,y:2}];check("حرکت وزیر",()=>geometry(pieces[0],2,5)&&geometry(pieces[0],5,5));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2}];check("حرکت سرباز",()=>geometry(pieces[0],2,3)&&!geometry(pieces[0],3,3)&&geometry(pieces[0],3,3,"pass"));check("پاس مستقیم سرباز",()=>geometry(pieces[0],2,3,"pass")&&pathClear(pieces[0],2,3));check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   check("محدوده صفحه",()=>!legalMove(pieces[0],12,3)&&!legalMove(pieces[0],2,10));
   check("سرباز آبی عقب نمی‌رود",()=>!geometry(pieces[0],2,1));
   check("سرباز قرمز فقط رو به پایین حرکت می‌کند",()=>geometry({id:"rp",t:"R",k:"P",x:2,y:7},2,6)&&!geometry({id:"rp",t:"R",k:"P",x:2,y:7},2,8));
   pieces=[{id:"r",t:"B",k:"R",x:2,y:2}];check("رخ حرکت مورب ندارد",()=>!geometry(pieces[0],3,3));
   pieces=[{id:"b",t:"B",k:"B",x:2,y:2}];check("فیل حرکت مستقیم ندارد",()=>!geometry(pieces[0],2,4));
-  pieces=[{id:"q",t:"B",k:"Q",x:2,y:2}];check("وزیر حرکت مورب دارد",()=>geometry(pieces[0],5,5));
-  pieces=[{id:"k",t:"B",k:"K",x:2,y:2}];check("شاه بیش از یک خانه نمی‌رود",()=>!geometry(pieces[0],4,2));
+  pieces=[{id:"b2",t:"B",k:"B",x:2,y:2}];check("فیل دوم هم حرکت مورب دارد",()=>geometry(pieces[0],5,5));
+  const initial=formation(),blue=initial.filter(p=>p.t==="B"),red=initial.filter(p=>p.t==="R");
+  const counts=team=>["K","R","N","B","P"].map(k=>team.filter(p=>p.k===k).length).join(",");
+  check("هر تیم هشت مهره دارد",()=>blue.length===8&&red.length===8);
+  check("ترکیب هر تیم شاه، دو رخ، دو اسب، دو فیل و یک سرباز است",()=>counts(blue)==="1,2,2,2,1"&&counts(red)==="1,2,2,2,1");
+  check("در ترکیب جدید هیچ وزیری وجود ندارد",()=>initial.every(p=>p.k!=="Q"));
+  check("چیدمان دو تیم کاملاً قرینه است",()=>blue.every(p=>{const mate=red.find(q=>q.k===p.k&&q.x===11-p.x&&q.y===9-p.y);return !!mate}));  pieces=[{id:"k",t:"B",k:"K",x:2,y:2}];check("شاه بیش از یک خانه نمی‌رود",()=>!geometry(pieces[0],4,2));
   pieces=[{id:"n",t:"B",k:"N",x:2,y:2}];check("اسب فقط ال شکل حرکت می‌کند",()=>!geometry(pieces[0],2,4)&&geometry(pieces[0],4,3));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("خانه هم‌تیمی اشغال",()=>!legalMove(pieces[0],3,3));
   pieces=[{id:"passer",t:"B",k:"R",x:2,y:2},{id:"receiver",t:"B",k:"P",x:2,y:5}];check("پاس رخ در مسیر باز",()=>geometry(pieces[0],2,5,"pass")&&pathClear(pieces[0],2,5));
@@ -450,7 +461,7 @@ function currentPlayer(){return pieces.find(p=>p.id===selected)}
 function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"مهره خودت را انتخاب کن.":m==="pass"?"ابتدا صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"صاحب توپ را انتخاب کن، سپس یکی از خانه‌های دروازه حریف را بزن.":"مهره مدافع را انتخاب کن، سپس مهره صاحب توپ حریف را بزن.");render()}
 function finish(){if(finished)return;playFx("whistle");finished=true;saveResult();completeCupMatch();paused=true;let result=scores.B===scores.R?"مسابقه مساوی شد.":scores.B>scores.R?"تیم آبی برنده شد.":"تیم قرمز برنده شد."; $("phase").textContent="پایان مسابقه";say("زمان تمام شد؛ "+result);addEvent("پایان مسابقه — "+result);render()}
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
-function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♛":p.k==="Q"?"✦":"◆")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d" role="img" aria-label="توپ فوتبال"><i class="ball-panel"></i></span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
+function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♚":p.k==="R"?"♜":p.k==="N"?"♞":p.k==="B"?"♝":"♟")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d" role="img" aria-label="توپ فوتبال"><i class="ball-panel"></i></span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
  let holder=carrier();$("possession").textContent=holder?("مالک توپ: "+(holder.t==="B"?"آبی":"قرمز")+" — "+LABEL[holder.k]):("توپ آزاد — خانه "+(ball.x+1)+","+(ball.y+1));$("bs").textContent=scores.B;$("rs").textContent=scores.R;$("bt").textContent=turn==="B"?( $("playMode").value==="local"?"نوبت بازیکن ۱":"نوبت آبی" ):"منتظر نوبت";$("rt").textContent=turn==="R"?( $("playMode").value==="local"?"نوبت بازیکن ۲":"نوبت قرمز" ):"منتظر نوبت";$("turnno").textContent="حرکت "+moveNo;updateClock();$("pause").textContent=paused&&!finished?"ادامه مسابقه":"توقف موقت";document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.disabled=finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R")})}
 function highlight(p,x,y){let a=currentPlayer();if(!a)return false;if(mode==="move")return !p&&legalMove(a,x,y);if(mode==="pass")return p&&p.t===turn&&legalPass(a,p);if(mode==="shoot")return legalShot(a,x,y,turn);if(mode==="tackle")return p&&p.t!==turn&&p.id===ball.owner&&tackleReach(a,p);return false}
 function tap(x,y){if(finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R"))return;let q=at(x,y),p=currentPlayer();
@@ -490,7 +501,7 @@ function readStats(){try{let s=JSON.parse(localStorage.getItem("fk_record")||'{"
 function showStats(){let s=readStats(),played=s.w+s.d+s.l;$("record").textContent="برد "+s.w+" | مساوی "+s.d+" | باخت "+s.l;$("progressCard").hidden=false;let ranks=[{name:"بازیکن تازه‌کار",min:0,next:100},{name:"بازیکن باتجربه",min:100,next:300},{name:"بازیکن حرفه‌ای",min:300,next:700},{name:"قهرمان شاه",min:700,next:1200},{name:"افسانه فوتبال شاه",min:1200,next:1200}];let rank=ranks.slice().reverse().find(r=>s.xp>=r.min)||ranks[0],next=ranks.find(r=>r.min>rank.min);$("rankName").textContent="♛ "+rank.name;$("xpValue").textContent=s.xp+" امتیاز تجربه";$("xpBar").style.width=(next?Math.max(0,Math.min(100,(s.xp-rank.min)/(next.min-rank.min)*100)):100)+"%";$("rankHint").textContent=next?("تا رتبه بعدی "+(next.min-s.xp)+" امتیاز باقی مانده · برد متوالی: "+s.streak):"بالاترین رتبه را به دست آوردی!";let badges=[["اولین مسابقه",played>=1],["۵ برد",s.w>=5],["۱۰ مسابقه",played>=10],["سه برد متوالی",s.bestStreak>=3],["قهرمان",s.xp>=700]];$("medals").innerHTML=badges.map(([name,ok])=>'<span class="medal '+(ok?"unlocked":"")+'">'+(ok?"🏅 ":"🔒 ")+name+"</span>").join("")}
 function saveResult(){if($("playMode").value!=="ai")return;try{let s=readStats();if(scores.B===scores.R){s.d++;s.xp+=15;s.streak=0}else if(scores.B>scores.R){s.w++;s.xp+=30;s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak)}else{s.l++;s.xp+=8;s.streak=0}localStorage.setItem("fk_record",JSON.stringify(s));showStats()}catch(e){say("نتیجه مسابقه ثبت نشد؛ فضای ذخیره‌سازی در دسترس نیست.")}}
 function aiPassScore(cp,receiver){
- let score=30+(cp.y-receiver.y)*4+(receiver.k==="Q"?3:0);
+ let score=30+(cp.y-receiver.y)*4+(0);
  const around=[[0,-1],[1,0],[0,1],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
  for(const enemy of pieces.filter(z=>z.t!==receiver.t)){
   if(!geometry(enemy,receiver.x,receiver.y)||!pathClear(enemy,receiver.x,receiver.y))continue;
@@ -537,7 +548,7 @@ function aiMoveScore(p,x,y,cp,lev){
  else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);
  else score=8-y;
  score+=aiTacticalPositionScore(p,x,y,cp,lev);
- if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
+ if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+0;
  if(cp&&cp.t==="B")score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
  if(ball.owner===null&&Math.max(Math.abs(x-ball.x),Math.abs(y-ball.y))<=1)score+=70;
@@ -926,7 +937,7 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   if(selected){const sp=pieces.find(p=>p.id===selected);if(sp)draw(G.ring,mul(T(worldX(sp.x),-.035,worldZ(sp.y)),S(.76,.76,.76)),[1,.78,.25,1],vp);}
   if(selected){for(let y=0;y<10;y++)for(let x=0;x<12;x++){const p=at(x,y);if(highlight(p,x,y))draw(G.ring,mul(T(worldX(x),-.03,worldZ(y)),S(.42,.42,.42)),[1,.82,.34,1],vp);}}
   for(const p of pieces){
-  const blue=p.t==="B",kind=({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";
+  const blue=p.t==="B",kind=({K:"شاه",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";
   const motion=pieceMotion.get(p.id),pos=visualPiece(p,nowMs);let pose=null;
   if(motion){const u=clamp((nowMs-motion.start)/motion.duration,0,1);pose={walk:Math.sin(Math.PI*u),walkPhase:u*Math.PI*4};}
   if(p.k==="K"&&keeperDive&&keeperDive.team===p.t){const u=clamp((nowMs-keeperDive.start)/keeperDive.duration,0,1),side=Math.sign(keeperDive.toX-keeperDive.fromX);pose={...(pose||{}),shift:side*Math.sin(Math.PI*u)*.82,drop:Math.sin(Math.PI*u)*.62};}
