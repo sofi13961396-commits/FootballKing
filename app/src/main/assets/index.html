@@ -361,8 +361,9 @@ function animateBallFlight(fromX,fromY,toX,toY,kind="pass"){
  document.body.appendChild(ballFx);
  const dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
  const distance=Math.hypot(dx,dy),arc=kind==="shot"?Math.min(125,Math.max(42,distance*.23)):kind==="pass"?Math.min(72,Math.max(16,distance*.13)):Math.min(38,Math.max(10,distance*.06));
- const anim=ballFx.animate([{transform:"translate(0,0) scale(.82)",filter:"drop-shadow(0 2px 2px #0009)",offset:0},{transform:"translate("+(dx*.25)+"px,"+(dy*.25-arc*.72)+"px) scale(1.18)",offset:.25},{transform:"translate("+(dx*.58)+"px,"+(dy*.58-arc)+"px) scale(1.3)",offset:.58},{transform:"translate("+(dx*.84)+"px,"+(dy*.84-arc*.45)+"px) scale(1.08)",offset:.84},{transform:"translate("+dx+"px,"+dy+"px) scale(.9)",offset:1}],{duration:kind==="shot"?880:kind==="pass"?560:420,easing:"cubic-bezier(.18,.72,.24,1)"});
- anim.onfinish=()=>ballFx.remove();anim.oncancel=()=>ballFx.remove();
+ const frames=[{transform:"translate(0,0) scale(.82)",filter:"drop-shadow(0 2px 2px #0009)",offset:0},{transform:"translate("+(dx*.25)+"px,"+(dy*.25-arc*.72)+"px) scale(1.18)",offset:.25},{transform:"translate("+(dx*.58)+"px,"+(dy*.58-arc)+"px) scale(1.3)",offset:.58},{transform:"translate("+(dx*.84)+"px,"+(dy*.84-arc*.45)+"px) scale(1.08)",offset:.84},{transform:"translate("+dx+"px,"+dy+"px) scale(.9)",offset:1}];
+ if(typeof ballFx.animate!=="function"){ballFx.remove();return}
+ try{const anim=ballFx.animate(frames,{duration:kind==="shot"?880:kind==="pass"?560:420,easing:"cubic-bezier(.18,.72,.24,1)"});anim.onfinish=()=>ballFx.remove();anim.oncancel=()=>ballFx.remove()}catch(e){ballFx.remove()}
 }
 function carrier(){return pieces.find(p=>p.id===ball.owner)}
 function legalPass(p,receiver){if(!p||!receiver||p.id===receiver.id||p.t!==receiver.t||ball.owner!==p.id)return false;let dx=Math.abs(receiver.x-p.x),dy=Math.abs(receiver.y-p.y),distance=Math.max(dx,dy);return distance>0&&distance<=6&&(dx===0||dy===0||dx===dy)&&pathClear(p,receiver.x,receiver.y)}
