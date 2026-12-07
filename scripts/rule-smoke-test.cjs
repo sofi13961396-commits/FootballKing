@@ -60,6 +60,10 @@ const cupChecks = [
 
 const visualChecks = [
   ["integrated WebGL canvas is part of the live match screen", html.includes('id="game3DCanvas"') && html.includes('function initIntegrated3D()')],
+  ["two selectable game views are available in settings", html.includes('id="gameView"') && html.includes('کلاسیک چوبی دوبعدی') && html.includes('سه‌بعدی استادیومی')],
+  ["chosen game view is saved and restored, defaulting to classic 2D", html.includes('localStorage.setItem("fk_game_view",mode)') && html.includes('localStorage.getItem("fk_game_view")||"2d"') && html.includes('applyGameView(savedGameView,false,false)')],
+  ["classic 2D uses a flat wooden frame and ivory/green chess squares", html.includes('body[data-game-view="2d"] .board{transform:none') && html.includes('body[data-game-view="2d"] .light{background:linear-gradient') && html.includes('body[data-game-view="2d"] .dark{background:linear-gradient')],
+  ["both views share the same live board and game rules", html.includes('const canvas=$("game3DCanvas")') && html.includes('document.body.setAttribute("data-game-view",mode)') && html.includes('tap(best.x,best.y)')],
   ["3D pieces read the live game state and queen-free piece types", html.includes("for(const p of pieces)") && html.includes('({K:"شاه",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})')],
   ["balanced chess-like lineup has eight pieces per team and no queen", html.includes('id:"BR1"') && html.includes('id:"BR2"') && html.includes('id:"BN1"') && html.includes('id:"BN2"') && html.includes('id:"BB1"') && html.includes('id:"BB2"') && html.includes('initial.every(p=>p.k!=="Q")')],
   ["3D showcase uses the new queen-free eight-piece formation", renderer.includes("[0,4.0,'سرباز']") && renderer.includes("[0,-4.0,'سرباز']") && !renderer.includes("1.5,2.9,'وزیر'")],
