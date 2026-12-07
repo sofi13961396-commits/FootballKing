@@ -251,6 +251,7 @@ function runRuleChecks(){
   check("هوش قرمز پاس امن‌تر را ترجیح می‌دهد",()=>aiPassScore(pieces[0],pieces[2])>aiPassScore(pieces[0],pieces[1]));
   pieces=[{id:"threatenedCarrier",t:"R",k:"R",x:5,y:7},{id:"blueRook",t:"B",k:"R",x:5,y:2}];ball={x:5,y:7,owner:"threatenedCarrier"};
   check("هوش قرمز خطر تکل پاسخ حریف را پیش‌بینی می‌کند",()=>aiReplyThreatScore(pieces[0],5,5)>aiReplyThreatScore(pieces[0],3,5));
+  check("هوش قرمز در انتخاب پاس، گیرنده در معرض تکل را رد می‌کند",()=>aiPassDecisionScore(pieces[0],pieces[2])>aiPassDecisionScore(pieces[0],pieces[1]));
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
@@ -372,6 +373,9 @@ function aiReplyThreatScore(p,x,y){
  }finally{p.x=oldX;p.y=oldY;ball=oldBall}
  return threat;
 }
+function aiPassDecisionScore(cp,receiver){
+ return aiPassScore(cp,receiver)-aiReplyThreatScore(receiver,receiver.x,receiver.y);
+}
 function scheduleAI(){clearTimeout(aiTimer);if(finished||paused||turn!=="R"||$("playMode").value!=="ai")return;aiBusy=true;selected=null;render();say("حریف رایانه‌ای در حال فکر کردن است…");let delay=350+Number($("level").value)*115;aiTimer=setTimeout(runAI,delay)}
 function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
@@ -384,7 +388,7 @@ function runAI(){
    score+=(Math.random()-0.5)*noise;
    opts.push({type:"move",p,x,y,score})
  }
- if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:aiPassScore(cp,r)})
+ if(cp&&cp.t==="R")for(let r of pieces.filter(z=>z.t==="R"&&z.id!==cp.id&&z.y<cp.y))if(geometry(cp,r.x,r.y,"pass")&&pathClear(cp,r.x,r.y))opts.push({type:"pass",p:cp,receiver:r,score:aiPassDecisionScore(cp,r)})
  if(!opts.length){aiBusy=false;turn="B";moveNo++;say("حریف حرکت قانونی پیدا نکرد؛ نوبت آبی.");render();return}
  opts.sort((a,b)=>b.score-a.score);
  let choice;
