@@ -8,6 +8,7 @@
 body{margin:0;background:radial-gradient(ellipse at 50% -12%,#71849a 0,#263e5b 24%,#101e32 58%,#060d18 100%);color:#f7f1e4;font-family:Tahoma,Arial,sans-serif;background-attachment:fixed}
 header{text-align:center;padding:13px 8px 7px}h1{margin:0;color:var(--gold);font-size:26px;letter-spacing:.5px}header small{color:#c6d1df}
 .wrap{max-width:720px;margin:auto;padding:9px 10px 28px}.topbar{display:flex;gap:8px;align-items:stretch}
+.quick-guide{margin:6px auto 8px;padding:9px 10px;border-radius:12px;background:linear-gradient(100deg,#123b32,#174d3e);border:1px solid #65b88b88;color:#eafff0;text-align:center;font-size:12px;line-height:1.8;font-weight:700;box-shadow:0 3px 12px #0003}
 .coach-chip{margin:7px auto 10px;width:max-content;max-width:100%;padding:6px 13px;border:1px solid #d5b66e88;border-radius:20px;background:linear-gradient(145deg,#172b43,#0d192a);color:#f2d99c;font-size:11px;text-align:center;box-shadow:0 4px 12px #0005}
 .team{flex:1;text-align:center;padding:9px 5px;border-radius:12px;font-weight:bold;border:1px solid #ffffff20}.blue{background:linear-gradient(135deg,#16477f,#102d55)}.red{background:linear-gradient(135deg,#8b3542,#54202e)}
 .team strong{font-size:24px;display:block}.team small{font-size:11px;color:#e3e7ed}.clock{min-width:88px;text-align:center;background:#111f34;border:1px solid var(--line);border-radius:12px;padding:8px 4px}.clock strong{display:block;color:var(--gold);font-size:20px;direction:ltr}
@@ -171,12 +172,12 @@ header small{color:#e4d4ad}
 </div>
 <div class="coach-chip">👑 وزیر نمادین · مربی کنار زمین، بدون حرکت در مسابقه</div>
 <div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره</option></select><label for="level">هوش:</label><select id="level"><option value="1">۱ · مبتدی</option><option value="2" selected>۲ · خیلی آسان</option><option value="3">۳ · آسان</option><option value="4">۴ · معمولی</option><option value="5">۵ · متوسط</option><option value="6">۶ · نیمه‌حرفه‌ای</option><option value="7">۷ · حرفه‌ای</option><option value="8">۸ · پیشرفته</option><option value="9">۹ · استاد</option><option value="10">۱۰ · قهرمان</option></select><span id="phase">در جریان</span></div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div>
-<div class="section-cap">زمین مسابقه</div><div class="status" id="msg" aria-live="polite">یک مهره آبی انتخاب کن.</div><div class="settings possession" id="possession">توپ: آزاد در مرکز زمین</div>
+<div class="section-cap">زمین مسابقه</div><div class="quick-guide">۱) مهره آبی را لمس کن　 ۲) خانه روشن را بزن　 ۳) توپ را به دروازه بالای زمین برسان</div><div class="status" id="msg" aria-live="polite">برای شروع، یکی از مهره‌های آبی را لمس کن.</div><div class="settings possession" id="possession">توپ: آزاد در مرکز زمین</div>
 <div class="camera-hint" id="cameraHint">چرخش لمسی: دو انگشت را روی زمین بگذار و بکش؛ با نزدیک و دورکردن انگشت‌ها بزرگ‌نمایی کن.</div><div class="stadium-shell"><div class="board"><div class="goal-label">دروازه قرمز · منطقه گل</div><div class="goal-mouth"></div><div class="grid" id="grid"></div><div class="goal-mouth bottom"></div><div class="goal-label">منطقه گل · دروازه آبی</div></div></div>
 <div class="status" id="howToPlay">راهنما: مهره را لمس کن و خانه روشن را برای حرکت بزن. با مهره صاحب توپ، هم‌تیمی را برای پاس یا خانه دروازه را برای شوت لمس کن؛ برای تکل، صاحب توپ حریف را از کنار لمس کن.</div>
 <div class="tools"><button class="utility" id="audioToggle" aria-pressed="false">🔇 صدا: خاموش</button><button class="utility" id="pause">توقف موقت</button><button class="utility" id="cancel">لغو انتخاب</button><button class="utility" id="restart">شروع دوباره</button><button class="utility" id="camera">چرخش دوربین</button></div>
 <div class="tools" style="margin-top:8px"><button class="utility" id="tutorialBtn">آموزش بازی</button><button class="utility" id="resetRecord">پاک‌کردن کارنامه</button></div><div class="section-cap">گزارش مسابقه</div><div class="history" id="historyPanel" hidden><h3>آخرین رویدادهای مسابقه</h3><ol id="history"><li>مسابقه آماده است.</li></ol></div>
-<div class="legend">شاه ♚ دروازه‌بان | رخ ♜ مدافع | اسب ♞ نفوذی | سرباز ♟ مهاجم<br>تکل در این نسخه توپ را آزاد می‌کند و مهره‌ها روی یک خانه قرار نمی‌گیرند. این نسخه هنوز نمونهٔ اولیه است؛ هوش مصنوعی و بازی آنلاین در مراحل بعدی اضافه می‌شوند.</div>
+<div class="legend">شاه ♚ دروازه‌بان | رخ ♜ مدافع | اسب ♞ نفوذی | سرباز ♟ مهاجم<br>برای گرفتن توپ، مهره خودت را کنار صاحب توپ حریف ببر و سپس صاحب توپ را لمس کن. مهره‌ها حذف نمی‌شوند.</div>
 <div class="notice">نسخه آزمایشی آفلاین — دو نفر روی یک گوشی<br><span id="ruleHealth">در حال بررسی قوانین…</span></div><div class="tutorial" id="tutorial"><div class="tutorial-card"><h2 id="tTitle">آکادمی فوتبال شاه</h2><p id="tText"></p><div><button class="utility" id="tPrev">قبلی</button><button class="utility" id="tNext">بعدی</button><button class="utility" id="tClose">بستن آموزش</button></div></div></div>
 </div>
 <script>
@@ -448,11 +449,11 @@ function runAI(){
 }
 
 const lessons=[
-["هدف بازی","برای بردن، توپ را به دروازه حریف برسان. تیم آبی از پایین به بالا و تیم قرمز از بالا به پایین حمله می‌کند. هر تیم فقط ۴ مهره دارد."],
-["حرکت","یک مهره خودت را لمس کن؛ خانه‌های روشن مقصدهای مجاز هستند. یکی را لمس کن تا مهره حرکت کند. اگر توپ آزاد باشد، روی خانه توپ برو تا آن را بگیری."],
-["پاس و شوت","وقتی مهره‌ای توپ دارد، یک هم‌تیمیِ روشن را لمس کن تا پاس بدهد. برای شوت، یکی از خانه‌های طلایی دروازه حریف را لمس کن."],
-["دفاع و تکل","مهره مدافع را کنار مهره صاحب توپ حریف ببر؛ سپس خود مهره صاحب توپ حریف را لمس کن تا توپ آزاد شود."],
-["بازی با رایانه","رایانه با تیم قرمز بازی می‌کند. سطح ۲ برای شروع آسان‌تر است. با دکمه شروع دوباره می‌توانی مسابقه را از اول آغاز کنی."]
+["هدف بازی","تو تیم آبی هستی. دروازه حریف بالای زمین است. توپ را به یکی از چهار خانه طلایی دروازه برسان تا گل بزنی."],
+["حرکت","فقط یک مهره آبی را لمس کن. خانه‌های روشن یعنی حرکت مجاز؛ یکی از آن‌ها را لمس کن. برای گرفتن توپ آزاد، مهره را روی خانه توپ ببر."],
+["پاس و گل","وقتی توپ دست مهره توست، هم‌تیمی روشن را لمس کن تا پاس بدهی. برای گل‌زدن، یکی از چهار خانه طلایی بالای زمین را لمس کن."],
+["گرفتن توپ از حریف","مهره آبی را به خانه کنار صاحب توپ قرمز حرکت بده. بعد از حرکت حریف و رسیدن نوبت تو، مهره آبی را انتخاب کن و مهره صاحب توپ قرمز را لمس کن."],
+["بازی با رایانه","رایانه با تیم قرمز بازی می‌کند. برای شروع، سطح ۲ و زمان ۷ دقیقه مناسب است. اگر خواستی قوانین را دوباره ببینی، دکمه آموزش بازی را بزن."]
 ];
 function showLesson(){if(!$("tutorial").classList.contains("show")){tutorialWasPaused=paused;paused=true;clearTimeout(aiTimer);render()}let l=lessons[tutorialStep];$("tTitle").textContent="آکادمی فوتبال شاه — "+(tutorialStep+1)+"/"+lessons.length;$("tText").textContent=l[1];$("tPrev").disabled=tutorialStep===0;$("tNext").textContent=tutorialStep===lessons.length-1?"پایان":"بعدی";$("tutorial").classList.add("show")}
 function closeLesson(){ $("tutorial").classList.remove("show");try{localStorage.setItem("fk_tutorial_seen","1")}catch(e){} paused=tutorialWasPaused;render();if(!paused&&turn==="R"&&$("playMode").value==="ai")scheduleAI(); }
@@ -461,7 +462,7 @@ $("tPrev").onclick=()=>{tutorialStep=Math.max(0,tutorialStep-1);showLesson()};
 $("tNext").onclick=()=>{if(tutorialStep===lessons.length-1){closeLesson();return}tutorialStep++;showLesson()};
 $("tClose").onclick=closeLesson;
 $("resetRecord").onclick=()=>{if(confirm("کارنامه مسابقات پاک شود؟")){try{localStorage.removeItem("fk_record");showStats();say("کارنامه پاک شد.")}catch(e){say("پاک‌کردن کارنامه در این دستگاه ممکن نشد.")}}};
-showStats();restart();runRuleChecks();
+showStats();restart();runRuleChecks();try{if(!localStorage.getItem("fk_tutorial_seen")){tutorialStep=0;showLesson()}}catch(e){tutorialStep=0;showLesson()}
 function openPanel(which){$("matchSettings").hidden=which!=="settings";$("statsPanel").hidden=which!=="stats";$("historyPanel").hidden=which!=="stats";document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="nav"+which.charAt(0).toUpperCase()+which.slice(1)));if(which==="stats"){showStats();$("historyPanel").scrollIntoView({behavior:"smooth",block:"nearest"})}else if(which==="settings")$("matchSettings").scrollIntoView({behavior:"smooth",block:"nearest"});else if(which==="match")document.querySelector(".board").scrollIntoView({behavior:"smooth",block:"center"})}
 $("navMatch").onclick=()=>openPanel("match");$("navSettings").onclick=()=>openPanel("settings");$("navAcademy").onclick=()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("current",b.id==="navAcademy"));tutorialStep=0;showLesson()};$("navStats").onclick=()=>openPanel("stats");$("navMatch").classList.add("current");
 try{if(!localStorage.getItem("fk_tutorial_seen"))showLesson()}catch(e){}
