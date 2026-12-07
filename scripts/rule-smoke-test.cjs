@@ -28,6 +28,12 @@ const localModeChecks = [
   ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')],
   ["shot target only allows empty goal cells or opposing goalkeeper", html.includes('return !target||(target.t!==team&&target.k==="K")')],
 ];
+const coachChecks = [
+  ["live tactical coach explains selected or ball-carrying piece roles", html.includes('id="tacticalCoach"') && html.includes("function tacticalAdvice()") && html.includes('$("tacticalCoach").textContent=tacticalAdvice()')],
+  ["coach gives distinct strategic guidance for king rook bishop knight and pawn", ["شاه:","رخ:","فیل:","اسب:","سرباز:"].every(x=>html.includes(x))],
+];
+for (const [name, passed] of coachChecks) { if (!passed) throw new Error("Tactical coach check failed: " + name); }
+
 const kitChecks = [
   ["team kit selector offers three visual styles", html.includes('id="teamKit"') && html.includes('value="classic"') && html.includes('value="emerald"')],
   ["team kit selection is saved locally", html.includes('localStorage.setItem("fk_team_kit",kit)')],
