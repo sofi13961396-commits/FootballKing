@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" role="img" aria-label="Football stadium at night">
+<defs>
+ <radialGradient id="sky" cx="50%" cy="45%" r="75%"><stop stop-color="#294766"/><stop offset=".48" stop-color="#142941"/><stop offset="1" stop-color="#050d19"/></radialGradient>
+ <linearGradient id="stand" x2="0" y2="1"><stop stop-color="#60758a"/><stop offset=".25" stop-color="#263d57"/><stop offset="1" stop-color="#0b1728"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe9a8"/><stop offset=".45" stop-color="#c59b4e"/><stop offset="1" stop-color="#64451f"/></linearGradient>
+ <radialGradient id="lamp"><stop stop-color="#fff8d8" stop-opacity=".85"/><stop offset=".18" stop-color="#f8d78a" stop-opacity=".25"/><stop offset="1" stop-color="#f8d78a" stop-opacity="0"/></radialGradient>
+ <pattern id="seats" width="34" height="22" patternUnits="userSpaceOnUse"><path d="M3 5h8v8H3zM18 5h8v8h-8z" fill="#86a4bd" opacity=".22"/><path d="M3 16h8v3H3zM18 16h8v3h-8z" fill="#d5b568" opacity=".18"/></pattern>
+ <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#e8f1ff" opacity=".28"/><circle cx="10" cy="8" r="1" fill="#d5b568" opacity=".2"/></pattern>
+ <filter id="blur"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="1400" height="900" fill="url(#sky)"/>
+<ellipse cx="700" cy="450" rx="650" ry="390" fill="#4a8c80" opacity=".08" filter="url(#blur)"/>
+<path d="M0 0h1400v215Q700 325 0 215Z" fill="url(#stand)"/>
+<path d="M0 0h1400v215Q700 325 0 215Z" fill="url(#seats)"/>
+<path d="M0 685Q700 575 1400 685v215H0Z" fill="url(#stand)"/>
+<path d="M0 685Q700 575 1400 685v215H0Z" fill="url(#seats)"/>
+<path d="M0 215Q700 325 1400 215M0 685Q700 575 1400 685" fill="none" stroke="url(#gold)" stroke-width="5" opacity=".72"/>
+<path d="M0 245Q700 355 1400 245M0 655Q700 545 1400 655" fill="none" stroke="#8eb0c7" stroke-width="2" opacity=".3"/>
+<path d="M0 0L140 0 285 265 0 235ZM1400 0h-140l-145 265 285-30Z" fill="#091526" opacity=".68"/>
+<g fill="url(#lamp)">
+ <circle cx="110" cy="155" r="150"/><circle cx="350" cy="205" r="115"/><circle cx="1050" cy="205" r="115"/><circle cx="1290" cy="155" r="150"/>
+ <circle cx="90" cy="745" r="135"/><circle cx="1310" cy="745" r="135"/>
+</g>
+<g fill="#fff5ce" opacity=".9">
+ <path d="M55 75h110l-10 12H65Z"/><path d="M1235 75h110l-10 12h-90Z"/>
+ <path d="M295 135h90l-8 10h-74Z"/><path d="M1015 135h90l-8 10h-74Z"/>
+</g>
+<g stroke="#d7b76b" fill="none" opacity=".5">
+ <path d="M80 0L205 245M1320 0L1195 245" stroke-width="3"/>
+ <path d="M0 820Q700 710 1400 820" stroke-width="2"/>
+ <path d="M0 850Q700 740 1400 850" stroke-width="1"/>
+</g>
+<rect x="14" y="14" width="1372" height="872" rx="34" fill="none" stroke="#e4c47a" stroke-opacity=".38" stroke-width="3"/>
+<rect x="28" y="28" width="1344" height="844" rx="28" fill="none" stroke="#dce8f2" stroke-opacity=".12" stroke-width="2"/>
+<rect width="1400" height="900" fill="url(#dots)" opacity=".2"/>
+</svg>
