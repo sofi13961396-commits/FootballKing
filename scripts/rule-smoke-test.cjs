@@ -6,6 +6,8 @@ const match = html.match(/<script>([\s\S]*?)<\/script>/);
 if (!match) throw new Error("Game script not found");
 const localModeChecks = [
   ["local two-player option", html.includes('<option value="local">دو نفره روی یک گوشی</option>')],
+  ["passes use open straight or diagonal lanes up to six cells", html.includes("function legalPass(p,receiver)") && html.includes("distance<=6")],
+  ["shots use a shared goalkeeper save rule", html.includes("function goalkeeperSaves(defendingTeam,x,y)") && html.includes("function legalShot(p,x,y,team=turn)")],
   ["player-specific turn labels", html.includes("function turnDisplay(team)")],
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
   ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
