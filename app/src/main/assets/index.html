@@ -449,7 +449,7 @@ function tap(x,y){if(finished||paused||aiBusy||($("playMode").value==="ai"&&turn
  if(q&&q.t===turn&&mode==="move"){selected=q.id;say(LABEL[q.k]+" انتخاب شد.");render();return}
  if(mode==="move"){if(q){say("خانه اشغال است؛ برای تصاحب توپ از تکل استفاده کن.");return}if(!legalMove(p,x,y)){say("حرکت قانونی نیست.");return}let from=""+(p.x+1)+","+(p.y+1),oldX=p.x,oldY=p.y,carried=ball.owner===p.id||(ball.owner===null&&ball.x===x&&ball.y===y);p.x=x;p.y=y;playFx("move");if(ball.owner===p.id)ball={x,y,owner:p.id};else if(ball.owner===null&&ball.x===x&&ball.y===y)ball={x,y,owner:p.id};if(carried)animateBallFlight(oldX,oldY,x,y,"dribble");commit(LABEL[p.k]+" حرکت کرد ("+from+" ← "+(x+1)+","+(y+1)+").");return}
  if(mode==="pass"){if(ball.owner!==p.id){say("پاس فقط با مهره صاحب توپ ممکن است.");return}if(!legalPass(p,q)){say("مقصد پاس باید هم‌تیمی، در مسیر مستقیم یا موربِ باز و حداکثر شش خانه دورتر باشد.");return}animateBallFlight(p.x,p.y,x,y,"pass");ball={x,y,owner:q.id};commit("پاس موفق به "+LABEL[q.k]+".");return}
- if(mode==="shoot"){if(ball.owner!==p.id){say("شوت فقط با مهره صاحب توپ ممکن است.");return}if(!legalShot(p,x,y,turn)){say("شوت باید از مسیر مستقیم یا موربِ باز به یکی از خانه‌های دروازه انجام شود؛ خانه مسدود قابل هدف‌گیری نیست.");return}let saved=goalkeeperSaves(other(turn),x,y);animateBallFlight(p.x,p.y,x,y,"shot");if(saved){ball={x,y,owner:null};commit("دروازه‌بان شوت را مهار کرد؛ توپ آزاد شد.");return}playFx("net");playFx("goal");playFx("crowd");scores[turn]++;let scorer=turn;celebrateGoal(scorer);pieces=formation();ball={x:5,y:4,owner:null};turn=other(scorer);moveNo++;selected=null;mode="move";say("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"! آرایش از نو چیده شد.");addEvent("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"؛ شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}
+ if(mode==="shoot"){if(ball.owner!==p.id){say("شوت فقط با مهره صاحب توپ ممکن است.");return}if(!legalShot(p,x,y,turn)){say("شوت باید از مسیر مستقیم یا موربِ باز به یکی از خانه‌های دروازه انجام شود؛ خانه مسدود قابل هدف‌گیری نیست.");return}let saved=goalkeeperSaves(other(turn),x,y);animateBallFlight(p.x,p.y,x,y,"shot");if(saved){if(FK3D&&FK3D.queueKeeperDive)FK3D.queueKeeperDive(other(turn),x,y);ball={x,y,owner:null};commit("دروازه‌بان با شیرجه شوت را مهار کرد؛ توپ آزاد شد.");return}playFx("net");playFx("goal");playFx("crowd");scores[turn]++;let scorer=turn;celebrateGoal(scorer);pieces=formation();ball={x:5,y:4,owner:null};turn=other(scorer);moveNo++;selected=null;mode="move";say("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"! آرایش از نو چیده شد.");addEvent("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"؛ شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}
  if(mode==="tackle"){if(!q||q.id!==ball.owner||q.t===turn||!geometry(p,x,y)||!pathClear(p,x,y)){say("برای تکل باید مهره صاحب توپ حریف را در مسیر قانونی هدف بگیری.");return}let candidates=[[q.x,q.y-1],[q.x+1,q.y],[q.x,q.y+1],[q.x-1,q.y],[q.x+1,q.y+1],[q.x-1,q.y-1],[q.x+1,q.y-1],[q.x-1,q.y+1]].filter(([cx,cy])=>cx>=0&&cx<12&&cy>=0&&cy<10&&!at(cx,cy));if(!candidates.length){say("فضای خالی برای آزاد شدن توپ وجود ندارد؛ تکل انجام نشد.");return}candidates.sort((a,b)=>(Math.abs(a[0]-p.x)+Math.abs(a[1]-p.y))-(Math.abs(b[0]-p.x)+Math.abs(b[1]-p.y)));ball={x:candidates[0][0],y:candidates[0][1],owner:null};playFx("tackle");commit("تکل موفق؛ توپ آزاد شد.");return}
 }
 function commit(message){let team=turn;turn=other(turn);moveNo++;selected=null;mode="move";say(message+" نوبت "+turnDisplay(turn)+".");addEvent((team==="B"?"آبی: ":"قرمز: ")+message);render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI()}
@@ -692,9 +692,10 @@ function crowdBatch(group){
  return mesh(v,n,ix);
 }
 const CROWD=CROWD_COLORS.map((color,i)=>({mesh:crowdBatch(i),color}));
-function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c,vp,turf);}function piece(x,z,c,h,k,vp,t=0){
+function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c,vp,turf);}function piece(x,z,c,h,k,vp,t=0,pose=null){
+ if(pose)x+=pose.shift;
  let bob=Math.sin(t*1.5+x*.7+z*.3)*.012;
- const at=(y)=>y+bob;
+ const at=(y)=>y*(1-(pose?pose.drop:0))+bob;
  draw(G.shadow,mul(T(x,-.052,z),S(.72,.025,.58)),[.012,.025,.018,1],vp);
  draw(G.base,T(x,.03,z),c,vp);
  draw(G.ring,mul(T(x,.125,z),S(.52,.52,.52)),C.gold,vp);
@@ -763,11 +764,16 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
  const pieceMotion=new Map();
  let previousPieces=new Map(pieces.map(p=>[p.id,{x:p.x,y:p.y}]));
  let previousBall={x:ball.x,y:ball.y};
- let pendingBallFlight=null,ballMotion=null;
+ let pendingBallFlight=null,ballMotion=null,keeperDive=null;
  // Goal celebration is a visual effect only; score and match rules remain authoritative.
  let previousScores={B:scores.B,R:scores.R},goalFx=null;
  function queueBallFlight(fromX,fromY,toX,toY,kind){
   pendingBallFlight={fromX,fromY,toX,toY,kind};
+ }
+ function queueKeeperDive(team,x,y){
+  const keeper=pieces.find(p=>p.t===team&&p.k==="K");
+  if(!keeper)return;
+  keeperDive={team,fromX:keeper.x,toX:x,start:performance.now(),duration:820};
  }
  function easeMotion(v){return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;}
  function updateMotion(now){
@@ -777,6 +783,7 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
    previousScores={B:scores.B,R:scores.R};
   }
   if(goalFx&&now-goalFx.start>goalFx.duration)goalFx=null;
+  if(keeperDive&&now-keeperDive.start>keeperDive.duration)keeperDive=null;
   const next=new Map(pieces.map(p=>[p.id,{x:p.x,y:p.y}]));
   let changed=0;
   for(const [id,pos] of next){const old=previousPieces.get(id);if(old&&(old.x!==pos.x||old.y!==pos.y))changed++;}
@@ -862,7 +869,7 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   drawStadium(vp);
   if(selected){const sp=pieces.find(p=>p.id===selected);if(sp)draw(G.ring,mul(T(worldX(sp.x),-.035,worldZ(sp.y)),S(.76,.76,.76)),[1,.78,.25,1],vp);}
   if(selected){for(let y=0;y<10;y++)for(let x=0;x<12;x++){const p=at(x,y);if(highlight(p,x,y))draw(G.ring,mul(T(worldX(x),-.03,worldZ(y)),S(.42,.42,.42)),[1,.82,.34,1],vp);}}
-  for(const p of pieces){const blue=p.t==="B";const kind=({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";const pos=visualPiece(p,nowMs);piece(worldX(pos.x),worldZ(pos.y),blue?C.blue:C.red,blue?C.blueHi:C.redHi,kind,vp,t);}
+  for(const p of pieces){const blue=p.t==="B";const kind=({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})[p.k]||"سرباز";const pos=visualPiece(p,nowMs);let pose=null;if(p.k==="K"&&keeperDive&&keeperDive.team===p.t){const u=clamp((nowMs-keeperDive.start)/keeperDive.duration,0,1),e=easeMotion(u),side=Math.sign(keeperDive.toX-keeperDive.fromX);pose={shift:side*Math.sin(Math.PI*u)*.82,drop:Math.sin(Math.PI*u)*.62};}piece(worldX(pos.x),worldZ(pos.y),blue?C.blue:C.red,blue?C.blueHi:C.redHi,kind,vp,t,pose);}
   const bp=visualBall(nowMs),bx=worldX(bp.x)+(ball.owner?-.27:0),bz=worldZ(bp.y),by=.19+bp.height+.035*Math.sin(t*5);
   draw(G.shadow,mul(T(bx,-.035,bz),S(.34,.018,.30)),[.008,.012,.018,1],vp);
   draw(G.ball,mul(T(bx,by,bz),S(.78,.78,.78)),[.96,.97,.94,1],vp);
@@ -902,7 +909,7 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
   else{document.body.setAttribute("data-game-view","3d");canvas.hidden=false;$("nav3D").innerHTML="<span>◇</span>بازگشت به دوبعدی";say("نمای سه‌بعدی فعال شد؛ برای چرخاندن دوربین زمین را بکش و برای انتخاب خانه ضربه بزن.");}
  }
  raf=requestAnimationFrame(frame);
- return{toggle,queueBallFlight};
+ return{toggle,queueBallFlight,queueKeeperDive};
 }
 try{FK3D=initIntegrated3D();}catch(e){FK3D=null;console.warn("Integrated 3D renderer unavailable:",e);}
 </script></body></html>
