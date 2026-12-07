@@ -402,6 +402,7 @@ function runRuleChecks(){
   pieces=[{id:"ballCarrier",t:"B",k:"Q",x:5,y:5},{id:"nearDefender",t:"R",k:"P",x:6,y:5},{id:"farDefender",t:"R",k:"P",x:8,y:5}];ball={x:5,y:5,owner:"ballCarrier"};
   check("تکل فوتبال از خانه مجاور بدون محدودیت حرکت شطرنجی",()=>tackleReach(pieces[1],pieces[0])&&!tackleReach(pieces[2],pieces[0]));
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redDefender",t:"R",k:"P",x:2,y:2}];ball={x:5,y:5,owner:"blueCarrier"};
+  check("هوش قرمز نزدیک‌شدن برای تصاحب توپ را ترجیح می‌دهد",()=>aiMoveScore(pieces[1],5,4,pieces[0],5)>aiMoveScore(pieces[1],2,7,pieces[0],5));
   check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,7,5)&&!blocksShotLine(pieces[0],2,7,5));
   pieces=[{id:"passCarrier",t:"R",k:"R",x:5,y:7},{id:"riskyReceiver",t:"R",k:"P",x:5,y:5},{id:"safeReceiver",t:"R",k:"P",x:3,y:5},{id:"blueRook",t:"B",k:"R",x:5,y:2}];
   check("هوش قرمز پاس امن‌تر را ترجیح می‌دهد",()=>aiPassScore(pieces[0],pieces[2])>aiPassScore(pieces[0],pieces[1]));
