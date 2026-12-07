@@ -949,4 +949,38 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
  return{toggle,queueBallFlight,queueKeeperDive};
 }
 try{FK3D=initIntegrated3D();}catch(e){FK3D=null;console.warn("Integrated 3D renderer unavailable:",e);}
+
+/* Fair daily progression: skill-based goals, no forced play loops */
+(function(){
+ const key="fk_daily_progress_v1",today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+ const fresh=()=>({day:today(),xp:0,coins:0,claimedChest:false,done:{play:0,goals:0,win:0},claimed:{play:false,goals:false,win:false},matches:0,wins:0});
+ let st;try{st=JSON.parse(localStorage.getItem(key)||"null")}catch(e){}if(!st||typeof st!=="object")st=fresh();
+ if(st.day!==today()){st.day=today();st.done={play:0,goals:0,win:0};st.claimed={play:false,goals:false,win:false};st.claimedChest=false;}
+ st.xp=Number(st.xp)||0;st.coins=Number(st.coins)||0;
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}};
+ const ranks=["تازه‌کار","بازیکن","ماهر","قهرمان","افسانه‌ای"],limits=[0,100,260,500,850];
+ const quests=[["play","یک مسابقه را تمام کن",1,35,12],["goals","دو گل به ثمر برسان",2,55,18],["win","یک مسابقه را ببر",1,65,22]];
+ const host=document.querySelector(".topbar");if(!host)return;
+ const panel=document.createElement("section");panel.id="fkProgressHub";panel.className="progress-card";
+ panel.innerHTML='<div class="progress-head"><strong>🏆 مسیر قهرمانی شاه</strong><span id="fkRankName">تازه‌کار</span></div><div class="progress-head" style="margin-top:8px"><span id="fkXpLabel">۰ XP</span><span id="fkCoinLabel">۰ سکه</span></div><div class="progress-track"><span id="fkXpBar"></span></div><div class="progress-note" id="fkRankHint"></div><div class="fk-daily-grid" id="fkDailyGrid"></div><button class="utility" id="fkChest" style="width:100%;margin-top:9px">🎁 دریافت صندوق روزانه · ۲۰ XP + ۱۰ سکه</button><div class="progress-note" id="fkDailyNote" style="margin-top:6px">پاداش‌ها با بازی و مهارت به دست می‌آیند؛ خرید لازم نیست.</div>';
+ host.insertAdjacentElement("afterend",panel);
+ const css=document.createElement("style");css.textContent="#fkProgressHub .fk-daily-grid{display:grid;gap:7px;margin-top:11px}#fkProgressHub .fk-quest{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #ffffff20;border-radius:10px;background:#08172988;font-size:11px}#fkProgressHub .fk-quest span{flex:1;line-height:1.7}#fkProgressHub .fk-quest button{min-width:76px;padding:7px 8px;font-size:10px}#fkProgressHub .fk-quest small{display:block;color:#b9c9d8}";document.head.appendChild(css);
+ const fmt=n=>new Intl.NumberFormat("fa-IR").format(n);
+ function render(){
+  let rank=0;for(let i=0;i<limits.length;i++)if(st.xp>=limits[i])rank=i;
+  const next=limits[rank+1]||limits[rank];
+  $("fkRankName").textContent=ranks[rank];$("fkXpLabel").textContent=fmt(st.xp)+" XP";$("fkCoinLabel").textContent=fmt(st.coins)+" سکه";
+  $("fkXpBar").style.width=(rank===4?100:Math.max(0,Math.min(100,(st.xp-limits[rank])/(next-limits[rank])*100)))+"%";
+  $("fkRankHint").textContent=rank===4?"به بالاترین رتبه فعلی رسیدی!":"برای رتبه "+ranks[rank+1]+"، "+fmt(next-st.xp)+" XP دیگر لازم داری.";
+  $("fkDailyGrid").innerHTML=quests.map(q=>{const done=st.done[q[0]]>=q[2],claimed=st.claimed[q[0]];return '<div class="fk-quest"><span>⚽ '+q[1]+'<small>'+fmt(Math.min(st.done[q[0]],q[2]))+'/'+fmt(q[2])+' · '+fmt(q[3])+' XP و '+fmt(q[4])+' سکه</small></span><button class="utility" data-fk-claim="'+q[0]+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'دریافت شد':done?'دریافت':'در حال انجام')+'</button></div>'}).join("");
+  $("fkChest").disabled=st.claimedChest;$("fkChest").textContent=st.claimedChest?"✅ صندوق امروز دریافت شد":"🎁 دریافت صندوق روزانه · ۲۰ XP + ۱۰ سکه";
+ }
+ function give(xp,coins){st.xp+=xp;st.coins+=coins;save();render()}
+ panel.addEventListener("click",e=>{const b=e.target.closest("[data-fk-claim]");if(!b)return;const q=quests.find(x=>x[0]===b.getAttribute("data-fk-claim"));if(!q||st.claimed[q[0]]||st.done[q[0]]<q[2])return;st.claimed[q[0]]=true;give(q[3],q[4]);$("fkDailyNote").textContent="جایزه مأموریت به حساب بازی اضافه شد؛ آفرین!";});
+ $("fkChest").addEventListener("click",()=>{if(st.claimedChest)return;st.claimedChest=true;give(20,10);$("fkDailyNote").textContent="صندوق روزانه باز شد. فردا هم جایزه تازه‌ای در دسترس است.";});
+ const originalFinish=finish;
+ finish=function(){if(finished)return;const b=scores.B,r=scores.R;originalFinish();st.matches++;st.done.play=1;st.done.goals=Math.min(2,(st.done.goals||0)+Math.max(0,b+r));if(b>r){st.wins++;st.done.win=1;}save();render();$("fkDailyNote").textContent=b>r?"پیروزی ثبت شد؛ جایزه مأموریت برد آماده است.":b===r?"مسابقه مساوی شد؛ یک بازی دیگر را امتحان کن.":"مسابقه ثبت شد؛ با تمرین رتبه‌ات را بالا ببر.";};
+ render();save();
+})();
+
 </script></body></html>
