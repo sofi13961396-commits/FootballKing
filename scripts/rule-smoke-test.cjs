@@ -28,6 +28,17 @@ const cupChecks = [
   ["draw requires replay", html.includes("مسابقه جام مساوی شد؛ برای صعود همین مرحله را دوباره بازی کن.")],
   ["unfinished cup recovers safely after reload", html.includes('if(cupState.status==="playing")cupState.status="ready"')]
 ];
+
+const visualChecks = [
+  ["stadium floodlight and ambient lighting", html.includes(".stadium-shell:after") && html.includes("mix-blend-mode:screen")],
+  ["raised tactile piece bases and depth", html.includes("radial-gradient(ellipse at 50% 35%,#fff6") && html.includes("0 9px 11px #000c")],
+  ["premium goal net and selected-piece feedback", html.includes(".goal-mouth{height:29px") && html.includes("@keyframes selectedPulse")],
+  ["mobile graphics tuning and reduced-motion support", html.includes("@media(max-width:520px){.stadium-shell") && html.includes("@media(prefers-reduced-motion:reduce){.selected")]
+];
+for (const [name, passed] of visualChecks) {
+  if (!passed) throw new Error("Graphics check failed: " + name);
+}
+
 for (const [name, passed] of cupChecks) {
   if (!passed) throw new Error("Cup progression check failed: " + name);
 }
