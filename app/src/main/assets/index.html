@@ -591,7 +591,7 @@ function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
  let opts=[],cp=carrier(),lev=Number($("level").value);
  if(cp&&cp.t==="R")for(let x=4;x<=7;x++)if(legalShot(cp,x,0,"R")&&!goalkeeperSaves("B",x,0))opts.push({type:"shoot",p:cp,x,y:0,score:140})
- if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(tackleReach(p,cp))opts.push({type:"tackle",p,target:cp,score:118-Math.max(Math.abs(p.x-cp.x),Math.abs(p.y-cp.y))*8)
+ if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(tackleReach(p,cp))opts.push({type:"tackle",p,target:cp,score:118-Math.max(Math.abs(p.x-cp.x),Math.abs(p.y-cp.y))*8})
  for(let p of pieces.filter(z=>z.t==="R"))for(let y=0;y<10;y++)for(let x=0;x<12;x++)if(legalMove(p,x,y)){
    let score=aiMoveScore(p,x,y,cp,lev)-aiReplyThreatScore(p,x,y);
    const noise=Math.max(0,11-lev)*2.1;
