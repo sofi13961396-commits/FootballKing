@@ -13,8 +13,7 @@ const localModeChecks = [
   ["selectable pitch styles and saved choice", html.includes('id="pitchStyle"') && html.includes('data-pitch="night"') && html.includes('localStorage.setItem("fk_pitch_style",pitch)')],
   ["independent music and sound-effect controls", html.includes('id="musicToggle"') && html.includes("function setMusic(on)") && html.includes("function setAudio(on)")],
   ["three original selectable soundtrack moods", html.includes('stadium:[130.81,164.81,196,261.63') && html.includes('calm:[174.61,196,220,261.63')],
-  ["settings navigation opens complete appearance and audio controls", html.includes('$("visualSettings").hidden=!settings') && html.includes('$("kitSettings").hidden=!settings')]
-
+  ["settings navigation opens complete appearance and audio controls", html.includes('$("visualSettings").hidden=!settings') && html.includes('$("kitSettings").hidden=!settings')],
   ["player-specific turn labels", html.includes("function turnDisplay(team)")],
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
   ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
