@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'prototype/**'
       - 'scripts/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -35,6 +36,18 @@ jobs:
           Path("/tmp/footballking-game.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check /tmp/footballking-game.js
+      - name: Check standalone 3D prototype JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("prototype/three-d-renderer.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit("Expected exactly one prototype script")
+          Path("/tmp/footballking-3d-preview.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/footballking-3d-preview.js
       - name: Run game rule smoke tests
         run: node scripts/rule-smoke-test.cjs
       - name: Build debug APK
