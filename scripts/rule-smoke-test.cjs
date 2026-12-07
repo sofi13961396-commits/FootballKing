@@ -11,6 +11,16 @@ const localModeChecks = [
   ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')],
   ["blocked friendly or non-keeper shot target is rejected", html.includes('if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K"))')]
 ];
+const cupChecks = [
+  ["offline cup panel", html.includes('id="cupPanel"') && html.includes('id="cupStart"')],
+  ["cup progress is stored locally", html.includes('localStorage.setItem("fk_cup"')],
+  ["cup only advances after match completion", html.includes("function completeCupMatch()") && html.includes("completeCupMatch();")],
+  ["draw requires replay", html.includes("مسابقه جام مساوی شد؛ برای صعود همین مرحله را دوباره بازی کن.")],
+  ["unfinished cup recovers safely after reload", html.includes('if(cupState.status==="playing")cupState.status="ready"')]
+];
+for (const [name, passed] of cupChecks) {
+  if (!passed) throw new Error("Cup progression check failed: " + name);
+}
 for (const [name, passed] of localModeChecks) {
   if (!passed) throw new Error("Local multiplayer check failed: " + name);
 }
