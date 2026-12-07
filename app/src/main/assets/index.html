@@ -237,11 +237,20 @@ function runRuleChecks(){
   pieces=[{id:"q",t:"B",k:"Q",x:2,y:2}];check("حرکت وزیر",()=>geometry(pieces[0],2,5)&&geometry(pieces[0],5,5));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2}];check("حرکت سرباز",()=>geometry(pieces[0],2,3)&&!geometry(pieces[0],3,3)&&geometry(pieces[0],3,3,"pass"));check("پاس مستقیم سرباز",()=>geometry(pieces[0],2,3,"pass")&&pathClear(pieces[0],2,3));check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   check("محدوده صفحه",()=>!legalMove(pieces[0],12,3)&&!legalMove(pieces[0],2,10));
+  check("سرباز آبی عقب نمی‌رود",()=>!geometry(pieces[0],2,1));
+  check("سرباز قرمز فقط رو به پایین حرکت می‌کند",()=>geometry({id:"rp",t:"R",k:"P",x:2,y:7},2,6)&&!geometry({id:"rp",t:"R",k:"P",x:2,y:7},2,8));
+  pieces=[{id:"r",t:"B",k:"R",x:2,y:2}];check("رخ حرکت مورب ندارد",()=>!geometry(pieces[0],3,3));
+  pieces=[{id:"b",t:"B",k:"B",x:2,y:2}];check("فیل حرکت مستقیم ندارد",()=>!geometry(pieces[0],2,4));
+  pieces=[{id:"q",t:"B",k:"Q",x:2,y:2}];check("وزیر حرکت مورب دارد",()=>geometry(pieces[0],5,5));
+  pieces=[{id:"k",t:"B",k:"K",x:2,y:2}];check("شاه بیش از یک خانه نمی‌رود",()=>!geometry(pieces[0],4,2));
+  pieces=[{id:"n",t:"B",k:"N",x:2,y:2}];check("اسب فقط ال شکل حرکت می‌کند",()=>!geometry(pieces[0],2,4)&&geometry(pieces[0],4,3));
   pieces=[{id:"p",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("خانه هم‌تیمی اشغال",()=>!legalMove(pieces[0],3,3));
   pieces=[{id:"passer",t:"B",k:"R",x:2,y:2},{id:"receiver",t:"B",k:"P",x:2,y:5}];check("پاس رخ در مسیر باز",()=>geometry(pieces[0],2,5,"pass")&&pathClear(pieces[0],2,5));
   pieces.push({id:"passblock",t:"R",k:"P",x:2,y:4});check("مسدودشدن مسیر پاس",()=>!pathClear(pieces[0],2,5));
   pieces=[{id:"pawn",t:"B",k:"P",x:2,y:2},{id:"mate",t:"B",k:"P",x:3,y:3}];check("پاس مورب سرباز",()=>geometry(pieces[0],3,3,"pass"));
   let oldTurn=turn;turn="B";check("دروازه هدف آبی",()=>goalTarget(4,9)&&!goalTarget(8,9)&&!goalTarget(4,8));turn="R";check("دروازه هدف قرمز",()=>goalTarget(4,0)&&!goalTarget(4,1));pieces=[{id:"shooter",t:"B",k:"P",x:2,y:5}];check("شوت مورب در مسیر باز",()=>shotLane(pieces[0],4,7));pieces.push({id:"blocker",t:"R",k:"P",x:3,y:6});check("انسداد مسیر شوت",()=>!shotLane(pieces[0],4,7));turn=oldTurn;
+  pieces=[{id:"shooter",t:"B",k:"R",x:5,y:5},{id:"friendly",t:"B",k:"P",x:5,y:9}];turn="B";check("مهره هم‌تیمی مسیر شوت را می‌بندد",()=>!shotLane(pieces[0],5,9));
+  pieces=[{id:"shooter",t:"B",k:"R",x:5,y:5}];turn="B";check("شوت باید در امتداد خط مستقیم یا مورب باشد",()=>!shotLane(pieces[0],6,9));
  }finally{pieces=original}
  let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");const savedBall=ball,savedPieces=pieces;
   pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
