@@ -399,6 +399,8 @@ function runRuleChecks(){
  let el=$("ruleHealth");if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");const savedBall=ball,savedPieces=pieces;
   pieces=[{id:"redCarrier",t:"R",k:"R",x:5,y:5},{id:"redSupport",t:"R",k:"P",x:4,y:8}];ball={x:5,y:5,owner:"redCarrier"};
   check("هوش قرمز به سمت دروازه حریف",()=>aiMoveScore(pieces[1],4,2,pieces[0],5)>aiMoveScore(pieces[1],4,8,pieces[0],5));
+  pieces=[{id:"ballCarrier",t:"B",k:"Q",x:5,y:5},{id:"nearDefender",t:"R",k:"P",x:6,y:5},{id:"farDefender",t:"R",k:"P",x:8,y:5}];ball={x:5,y:5,owner:"ballCarrier"};
+  check("تکل فوتبال از خانه مجاور بدون محدودیت حرکت شطرنجی",()=>tackleReach(pieces[1],pieces[0])&&!tackleReach(pieces[2],pieces[0]));
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redDefender",t:"R",k:"P",x:2,y:2}];ball={x:5,y:5,owner:"blueCarrier"};
   check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,7,5)&&!blocksShotLine(pieces[0],2,7,5));
   pieces=[{id:"passCarrier",t:"R",k:"R",x:5,y:7},{id:"riskyReceiver",t:"R",k:"P",x:5,y:5},{id:"safeReceiver",t:"R",k:"P",x:3,y:5},{id:"blueRook",t:"B",k:"R",x:5,y:2}];
@@ -609,7 +611,7 @@ const lessons=[
 ["هدف بازی","با مهره‌های تیم خود حرکت کن، توپ را به سمت دروازه حریف ببر و گل بزن. آبی از پایین به بالا و قرمز از بالا به پایین حمله می‌کند."],
 ["حرکت مهره‌ها","ابتدا حالت «حرکت» را انتخاب کن، مهره خودت را لمس کن و سپس خانه مقصد را بزن. خانه‌های مجاز با کادر طلایی مشخص می‌شوند."],
 ["پاس و شوت","برای پاس، صاحب توپ را انتخاب کن و سپس هم‌تیمی را بزن. برای شوت، صاحب توپ را انتخاب کن و خانه دروازه حریف را لمس کن."],
-["دفاع و تکل","در نوبت خودت حالت تکل را انتخاب کن، مهره مدافع را بزن و سپس صاحب توپ حریف را هدف بگیر. تکل توپ را آزاد می‌کند."],
+["دفاع و تکل","اگر مدافع به خانه مجاور صاحب توپ برسد، می‌تواند توپ را بگیرد. همچنین در حالت تکل، مدافع را انتخاب کن و سپس صاحب توپ حریف را بزن."],
 ["مسابقه تک‌نفره","حالت تک‌نفره را انتخاب کن تا رایانه با تیم قرمز بازی کند. سطح آسان، متوسط یا سخت را تعیین کن. برای شروع دوباره از دکمه مربوطه استفاده کن."]
 ];
 function showLesson(){if(!$("tutorial").classList.contains("show")){tutorialWasPaused=paused;paused=true;clearTimeout(aiTimer);render()}let l=lessons[tutorialStep];$("tTitle").textContent="آکادمی فوتبال شاه — "+(tutorialStep+1)+"/"+lessons.length;$("tText").textContent=l[1];$("tPrev").disabled=tutorialStep===0;$("tNext").textContent=tutorialStep===lessons.length-1?"پایان":"بعدی";$("tutorial").classList.add("show")}

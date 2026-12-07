@@ -7,6 +7,10 @@ if (!match) throw new Error("Game script not found");
 const localModeChecks = [
   ["local two-player option", html.includes('<option value="local">دو نفره روی یک گوشی</option>')],
   ["passes use open straight or diagonal lanes up to six cells", html.includes("function legalPass(p,receiver)") && html.includes("distance<=6")],
+  ["football tackles work at close range instead of requiring chess-piece geometry", html.includes("function tackleReach(defender,carrierPiece)") && html.includes("<=1")],
+  ["a defender moving beside the ball carrier can win possession", html.includes("else if(attemptTackleAt(p))") && html.includes("ball={x:defender.x,y:defender.y,owner:defender.id}")],
+  ["AI can directly tackle a nearby opposing ball carrier", html.includes("if(tackleReach(p,cp))opts.push({type:\"tackle\"") && html.includes("ball={x:choice.p.x,y:choice.p.y,owner:choice.p.id}")],
+  ["a nearby player can collect a loose ball", html.includes("Math.max(Math.abs(ball.x-x),Math.abs(ball.y-y))<=1")],
   ["shots use a shared goalkeeper save rule", html.includes("function goalkeeperSaves(defendingTeam,x,y)") && html.includes("function legalShot(p,x,y,team=turn)")],
   ["ball animation failure cannot interrupt a move or pass", html.includes('if(typeof ballFx.animate!=="function"){ballFx.remove();return}') && html.includes("catch(e){ballFx.remove()}")],
   ["AI evaluates attack, support, defensive lanes and goalkeeper position", html.includes("function aiTacticalPositionScore(p,x,y,cp,lev)") && html.includes("blocksShotLine(cp,x,y,gx)") && html.includes("aiTacticalPositionScore(p,x,y,cp,lev)")],
