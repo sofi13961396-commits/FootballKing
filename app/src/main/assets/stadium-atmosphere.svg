@@ -33,4 +33,17 @@
 <rect x="14" y="14" width="1372" height="872" rx="34" fill="none" stroke="#e4c47a" stroke-opacity=".38" stroke-width="3"/>
 <rect x="28" y="28" width="1344" height="844" rx="28" fill="none" stroke="#dce8f2" stroke-opacity=".12" stroke-width="2"/>
 <rect width="1400" height="900" fill="url(#dots)" opacity=".2"/>
+
+<!-- Additional architectural detail and high-resolution stadium lighting -->
+<defs>
+ <linearGradient id="beam" x1="0" y1="0" x2="0.25" y2="1"><stop stop-color="#fff4cf" stop-opacity=".24"/><stop offset="1" stop-color="#fff4cf" stop-opacity="0"/></linearGradient>
+ <linearGradient id="ribbon" x2="0" y2="1"><stop stop-color="#f5d991"/><stop offset=".45" stop-color="#87602c"/><stop offset="1" stop-color="#17273b"/></linearGradient>
+ <pattern id="crowd" width="19" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r="1.7" fill="#d9e8f3" opacity=".55"/><circle cx="12" cy="9" r="1.5" fill="#f0d18a" opacity=".52"/><circle cx="7" cy="15" r="1.1" fill="#9ac8de" opacity=".42"/></pattern>
+ <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<g opacity=".42" fill="url(#beam)"><path d="M72 85L430 575H0Z"/><path d="M1328 85L1400 575H970Z"/><path d="M330 145L650 560H420Z"/><path d="M1070 145L980 560H750Z"/></g>
+<g fill="url(#crowd)" opacity=".5"><path d="M0 20H1400V205Q700 305 0 205Z"/><path d="M0 690Q700 590 1400 690V880H0Z"/></g>
+<g fill="none" stroke="#d7b76b" opacity=".36"><path d="M0 42Q700 125 1400 42" stroke-width="5"/><path d="M0 62Q700 145 1400 62" stroke-width="2"/><path d="M0 860Q700 760 1400 860" stroke-width="4"/><path d="M0 880Q700 780 1400 880" stroke-width="2"/></g>
+<g filter="url(#softGlow)"><rect x="505" y="72" width="390" height="70" rx="13" fill="#071525" stroke="url(#gold)" stroke-width="4"/><rect x="518" y="84" width="364" height="46" rx="7" fill="#102a40" stroke="#c6a45e" stroke-opacity=".55"/><path d="M540 107H860" stroke="#e9c879" stroke-opacity=".32" stroke-width="2"/><circle cx="550" cy="106" r="5" fill="#8fe0aa"/><circle cx="850" cy="106" r="5" fill="#e6b66a"/></g>
+<g fill="none" stroke="#e4c47a" stroke-opacity=".42"><path d="M180 0L355 240M1220 0L1045 240" stroke-width="7"/><path d="M205 0L375 235M1195 0L1025 235" stroke-width="2"/><path d="M0 270Q700 380 1400 270" stroke-width="2"/></g>
 </svg>

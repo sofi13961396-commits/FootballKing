@@ -210,6 +210,17 @@ body[data-kit="emerald"] .team.red{background:linear-gradient(135deg,#c59b4d,#76
 @keyframes selectedPulse{from{filter:brightness(1)}to{filter:brightness(1.2)}}
 @media(max-width:520px){.stadium-shell{padding:10px 6px 12px;border-radius:17px}.board{padding:8px;border-width:3px;transform:perspective(1000px) rotateX(var(--view-x,23deg)) rotateZ(var(--view-z,-2deg)) scale(var(--view-scale,1.01))}.grid{gap:1px}.piece3d{filter:drop-shadow(0 3px 2px #020b08)}}
 @media(prefers-reduced-motion:reduce){.selected{animation:none}}
+
+/* High fidelity render pass: fine turf grain, crisp edges and stadium detail */
+html,body{ -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision }
+.stadium-shell{background-size:cover;background-position:center;background-color:#071322}
+.board{image-rendering:auto;-webkit-font-smoothing:antialiased}
+.grid{background-color:#326b3d;background-image:repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 3px);background-size:100% 100%}
+.light{background-image:linear-gradient(145deg,#ffffff12 0%,transparent 35%,#153d1b18 100%),repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 3px),linear-gradient(145deg,#8dcc5b 0%,#6caf46 48%,#57933b 100%)}
+.dark{background-image:linear-gradient(145deg,#ffffff0a 0%,transparent 35%,#092a151c 100%),repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(145deg,#4b9140 0%,#367b31 55%,#286326 100%)}
+.cell{ -webkit-tap-highlight-color:transparent;backface-visibility:hidden }
+.piece-glyph{font-family:"DejaVu Sans", "Noto Sans Symbols 2",serif;font-kerning:normal;text-rendering:geometricPrecision}
+@media(min-width:700px){.stadium-shell{padding:18px 16px 20px}.board{padding:12px}.grid{gap:3px}.piece3d{filter:drop-shadow(0 5px 4px #020b08)}}
 </style></head>
 <body>
 <header><h1>♛ فوتبال شاه ♛</h1><small>فکر شطرنجی، گل فوتبالی!</small></header>

@@ -39,6 +39,16 @@ for (const [name, passed] of visualChecks) {
   if (!passed) throw new Error("Graphics check failed: " + name);
 }
 
+
+const fidelityChecks = [
+  ["fine turf texture and crisp board rendering", html.includes("repeating-linear-gradient(0deg,#ffffff05") && html.includes("text-rendering:geometricPrecision")],
+  ["large-screen detail scaling", html.includes("@media(min-width:700px){.stadium-shell")],
+  ["stadium crowd, light beams and scoreboard artwork", svg.includes("id=\"crowd\"") && svg.includes("id=\"beam\"") && svg.includes("<rect x=\"505\" y=\"72\"")]
+];
+for (const [name, passed] of fidelityChecks) {
+  if (!passed) throw new Error("Image quality check failed: " + name);
+}
+
 for (const [name, passed] of cupChecks) {
   if (!passed) throw new Error("Cup progression check failed: " + name);
 }
