@@ -277,7 +277,8 @@ function animateBallFlight(fromX,fromY,toX,toY,kind="pass"){
 function carrier(){return pieces.find(p=>p.id===ball.owner)}
 function shotLane(p,x,y){let dx=Math.abs(x-p.x),dy=Math.abs(y-p.y);return (dx===0||dy===0||dx===dy)&&pathClear(p,x,y)}
 function goalTarget(x,y){return x>=4&&x<=7&&(turn==="B"?y===9:y===0)}
-function turnDisplay(team){return $("playMode").value==="local"?(team==="B"?"بازیکن ۱ (آبی)":"بازیکن ۲ (قرمز)"):(team==="B"?"آبی":"قرمز")}\nfunction currentPlayer(){return pieces.find(p=>p.id===selected)}
+function turnDisplay(team){return $("playMode").value==="local"?(team==="B"?"بازیکن ۱ (آبی)":"بازیکن ۲ (قرمز)"):(team==="B"?"آبی":"قرمز")}
+function currentPlayer(){return pieces.find(p=>p.id===selected)}
 function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"مهره خودت را انتخاب کن.":m==="pass"?"ابتدا صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"صاحب توپ را انتخاب کن، سپس یکی از خانه‌های دروازه حریف را بزن.":"مهره مدافع را انتخاب کن، سپس مهره صاحب توپ حریف را بزن.");render()}
 function finish(){if(finished)return;playFx("whistle");finished=true;saveResult();paused=true;let result=scores.B===scores.R?"مسابقه مساوی شد.":scores.B>scores.R?"تیم آبی برنده شد.":"تیم قرمز برنده شد."; $("phase").textContent="پایان مسابقه";say("زمان تمام شد؛ "+result);addEvent("پایان مسابقه — "+result);render()}
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
@@ -307,7 +308,8 @@ boardView.addEventListener("pointermove",e=>{if(!activePointers.has(e.pointerId)
 function finishViewPointer(e){activePointers.delete(e.pointerId);if(activePointers.size<2&&gestureStart){gestureStart=null;boardView.classList.remove("touch-rotating");suppressBoardClick=true;setTimeout(()=>suppressBoardClick=false,350)}}
 boardView.addEventListener("pointerup",finishViewPointer);boardView.addEventListener("pointercancel",finishViewPointer);
 boardView.addEventListener("click",e=>{if(suppressBoardClick){e.preventDefault();e.stopPropagation()}},true);
-function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;$("level").hidden=local;}\nsyncModeControls();$("playMode").onchange=()=>{let next=$("playMode").value;if(confirm("تغییر حالت بازی، مسابقه فعلی را از نو شروع می‌کند. ادامه می‌دهی؟")){configuredPlayMode=next;syncModeControls();restart()}else $("playMode").value=configuredPlayMode};$("level").onchange=()=>say("سطح هوش تغییر کرد؛ مسابقه را از نو شروع کن.");
+function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;$("level").hidden=local;}
+syncModeControls();$("playMode").onchange=()=>{let next=$("playMode").value;if(confirm("تغییر حالت بازی، مسابقه فعلی را از نو شروع می‌کند. ادامه می‌دهی؟")){configuredPlayMode=next;syncModeControls();restart()}else $("playMode").value=configuredPlayMode};$("level").onchange=()=>say("سطح هوش تغییر کرد؛ مسابقه را از نو شروع کن.");
 setInterval(()=>{if(!paused&&!finished){seconds=Math.max(0,seconds-1);updateClock();if(seconds===0)finish()}},1000);
 
 function readStats(){try{return JSON.parse(localStorage.getItem("fk_record")||'{"w":0,"d":0,"l":0}')}catch(e){return {w:0,d:0,l:0}}}
