@@ -457,11 +457,11 @@ function aiTacticalPositionScore(p,x,y,cp,lev){
 }
 function aiMoveScore(p,x,y,cp,lev){
  let score;
- score+=aiTacticalPositionScore(p,x,y,cp,lev);
  if(ball.owner===p.id)score=30-Math.abs(y);
  else if(cp&&cp.t==="B")score=15-Math.abs(x-cp.x)-Math.abs(y-cp.y);
  else if(ball.owner===null)score=25-Math.abs(x-ball.x)-Math.abs(y-ball.y);
  else score=8-y;
+ score+=aiTacticalPositionScore(p,x,y,cp,lev);
  if(ball.owner===p.id)score+=(9-y)*(0.8+lev*0.22)+(p.k==="Q"?2:0);
  if(cp&&cp.t==="B")score+=Math.max(0,12-Math.abs(x-cp.x)*2-Math.abs(y-cp.y))*((lev>=4)?0.8:0.25);
  if(ball.owner===null)score+=Math.max(0,8-Math.abs(x-ball.x)-Math.abs(y-ball.y))*0.6;
