@@ -255,6 +255,7 @@ function runRuleChecks(){
   check("هوش قرمز در انتخاب پاس، گیرنده در معرض تکل را رد می‌کند",()=>aiPassDecisionScore(pieces[0],pieces[2])>aiPassDecisionScore(pieces[0],pieces[1]));
   pieces=[{id:"blueCarrier",t:"B",k:"R",x:5,y:5},{id:"redBlocker",t:"R",k:"R",x:2,y:7}];ball={x:5,y:5,owner:"blueCarrier"};
   check("هوش قرمز با بستن خط شوت، خطر گل را کاهش می‌دهد",()=>aiReplyThreatScore(pieces[1],5,7)<aiReplyThreatScore(pieces[1],2,7));
+  check("هوش قرمز حرکت دفاعیِ بستن مسیر شوت را ترجیح می‌دهد",()=>aiMoveScore(pieces[1],5,7,carrier(),5)>aiMoveScore(pieces[1],2,7,carrier(),5));
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
