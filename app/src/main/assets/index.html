@@ -249,6 +249,8 @@ function runRuleChecks(){
   check("هوش قرمز مسیر شوت به دروازه را می‌بندد",()=>blocksShotLine(pieces[0],5,2,5)&&!blocksShotLine(pieces[0],2,2,5));
   pieces=[{id:"passCarrier",t:"R",k:"R",x:5,y:7},{id:"riskyReceiver",t:"R",k:"P",x:5,y:5},{id:"safeReceiver",t:"R",k:"P",x:3,y:5},{id:"blueRook",t:"B",k:"R",x:5,y:2}];
   check("هوش قرمز پاس امن‌تر را ترجیح می‌دهد",()=>aiPassScore(pieces[0],pieces[2])>aiPassScore(pieces[0],pieces[1]));
+  pieces=[{id:"threatenedCarrier",t:"R",k:"R",x:5,y:7},{id:"blueRook",t:"B",k:"R",x:5,y:2}];ball={x:5,y:7,owner:"threatenedCarrier"};
+  check("هوش قرمز خطر تکل پاسخ حریف را پیش‌بینی می‌کند",()=>aiReplyThreatScore(pieces[0],5,5)>aiReplyThreatScore(pieces[0],3,5));
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
@@ -349,6 +351,27 @@ function aiMoveScore(p,x,y,cp,lev){
  if(p.k==="K")score-=lev*0.35;
  return score;
 }
+function aiReplyThreatScore(p,x,y){
+ const oldX=p.x,oldY=p.y,oldBall={...ball};
+ let threat=0;
+ try{
+  p.x=x;p.y=y;
+  if(ball.owner===p.id)ball={x,y,owner:p.id};
+  else if(ball.owner===null&&ball.x===x&&ball.y===y)ball={x,y,owner:p.id};
+  const cp=carrier();
+  if(cp&&cp.t==="R"){
+   const around=[[0,-1],[1,0],[0,1],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
+   const escape=around.some(([dx,dy])=>{const ax=cp.x+dx,ay=cp.y+dy;return ax>=0&&ax<12&&ay>=0&&ay<10&&!at(ax,ay)});
+   if(escape)for(const enemy of pieces.filter(z=>z.t==="B"))if(geometry(enemy,cp.x,cp.y)&&pathClear(enemy,cp.x,cp.y))threat+=55;
+  }else if(cp&&cp.t==="B"){
+   for(let gx=4;gx<=7;gx++)if(shotLane(cp,gx,9)){
+    const keeper=pieces.find(z=>z.t==="R"&&z.k==="K");
+    if(!(keeper&&keeper.y===9&&Math.abs(keeper.x-gx)<=1))threat+=90;
+   }
+  }
+ }finally{p.x=oldX;p.y=oldY;ball=oldBall}
+ return threat;
+}
 function scheduleAI(){clearTimeout(aiTimer);if(finished||paused||turn!=="R"||$("playMode").value!=="ai")return;aiBusy=true;selected=null;render();say("حریف رایانه‌ای در حال فکر کردن است…");let delay=350+Number($("level").value)*115;aiTimer=setTimeout(runAI,delay)}
 function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
@@ -356,7 +379,7 @@ function runAI(){
  if(cp&&cp.t==="R")for(let x=4;x<=7;x++)if(shotLane(cp,x,0)){let targetPiece=at(x,0);if(targetPiece&&(targetPiece.t==="R"||targetPiece.k!=="K"))continue;let keeper=pieces.find(z=>z.t==="B"&&z.k==="K"),save=keeper&&keeper.y===0&&Math.abs(keeper.x-x)<=1;if(!save)opts.push({type:"shoot",p:cp,x,y:0,score:140})}
  if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(geometry(p,cp.x,cp.y)&&pathClear(p,cp.x,cp.y)){let free=[[cp.x,cp.y-1],[cp.x+1,cp.y],[cp.x,cp.y+1],[cp.x-1,cp.y],[cp.x+1,cp.y+1],[cp.x-1,cp.y-1],[cp.x+1,cp.y-1],[cp.x-1,cp.y+1]].some(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(free)opts.push({type:"tackle",p,target:cp,score:65})}
  for(let p of pieces.filter(z=>z.t==="R"))for(let y=0;y<10;y++)for(let x=0;x<12;x++)if(legalMove(p,x,y)){
-   let score=aiMoveScore(p,x,y,cp,lev);
+   let score=aiMoveScore(p,x,y,cp,lev)-aiReplyThreatScore(p,x,y);
    const noise=Math.max(0,11-lev)*2.1;
    score+=(Math.random()-0.5)*noise;
    opts.push({type:"move",p,x,y,score})
