@@ -39,6 +39,12 @@ const cupChecks = [
 ];
 
 const visualChecks = [
+  ["integrated WebGL canvas is part of the live match screen", html.includes('id="game3DCanvas"') && html.includes('function initIntegrated3D()')],
+  ["3D pieces read the live game state and existing piece types", html.includes("for(const p of pieces)") && html.includes('({K:"شاه",Q:"وزیر",R:"رخ",B:"فیل",N:"اسب",P:"سرباز"})')],
+  ["3D board taps call the existing game-rule tap handler", html.includes("if(!moved)pick(x,y)") && html.includes("if(d<dist){dist=d;best={x,y}}") && html.includes("tap(best.x,best.y)")],
+  ["3D camera supports touch rotation and zoom", html.includes("yaw+=dx*.008") && html.includes("zoom=clamp(zoom+dy*.035,11,24)")],
+  ["3D view can return to the 2D board", html.includes('document.body.removeAttribute("data-game-view")') && html.includes('بازگشت به دوبعدی')],
+
   ["sculpted player pieces with reflective material highlights", html.includes(".piece3d:after") && html.includes("premiumPieceGlow")],
   ["textured pitch cells and patterned 3D football", html.includes("repeating-linear-gradient(118deg") && html.includes('class="ball3d" role="img"') && html.includes(".ball-panel")],
 
