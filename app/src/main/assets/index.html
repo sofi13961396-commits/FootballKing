@@ -305,9 +305,10 @@ function tap(x,y){
   cells.sort((a,b)=>(Math.abs(a[0]-p.x)+Math.abs(a[1]-p.y))-(Math.abs(b[0]-p.x)+Math.abs(b[1]-p.y)));
   ball={x:cells[0][0],y:cells[0][1],owner:null};playFx("tackle");commit("تکل موفق؛ توپ آزاد شد.");return;
  }
- if(!q&&ball.owner===p.id&&goalTarget(x,y)){
+ if(ball.owner===p.id&&goalTarget(x,y)){
+  let targetPiece=at(x,y);if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K")){say("خانه دروازه مسدود است؛ مسیر دیگری را امتحان کن.");return}
   if(!shotLane(p,x,y)){say("مسیر شوت بسته است؛ خانه دیگری از دروازه را امتحان کن.");return}
-  let targetPiece=at(x,y),keeper=pieces.find(z=>z.t!==turn&&z.k==="K"),saved=keeper&&keeper.y===y&&Math.abs(keeper.x-x)<=1;
+  let keeper=pieces.find(z=>z.t!==turn&&z.k==="K"),saved=keeper&&keeper.y===y&&Math.abs(keeper.x-x)<=1;
   animateBallFlight(p.x,p.y,x,y,"shot");
   if(saved){ball={x,y,owner:null};commit("دروازه‌بان شوت را مهار کرد؛ توپ آزاد شد.");return}
   playFx("net");playFx("goal");playFx("crowd");scores[turn]++;let scorer=turn;pieces=formation();ball={x:5,y:4,owner:null};turn=other(scorer);moveNo++;selected=null;mode="move";say("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"! شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");addEvent("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"؛ شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");render();return;
