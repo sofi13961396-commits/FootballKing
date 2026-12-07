@@ -7,7 +7,8 @@ const localModeChecks = [
   ["local two-player option", html.includes('<option value="local">دو نفره روی یک گوشی</option>')],
   ["player-specific turn labels", html.includes("function turnDisplay(team)")],
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
-  ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')]
+  ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
+  ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')]
 ];
 for (const [name, passed] of localModeChecks) {
   if (!passed) throw new Error("Local multiplayer check failed: " + name);
