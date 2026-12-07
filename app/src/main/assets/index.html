@@ -766,6 +766,11 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
  }else{
   draw(G.ball,mul(T(x,at(1.25),z),S(.62,.62,.62)),h,vp);
  }
+ // Fine gold shoulder guards and a visible team crest make the sculpted figures read as players.
+ for(const side of [-1,1]){
+  draw(G.ball,mul(T(x+side*.245,at(.91),z),S(.115,.075,.13)),C.gold,vp);
+ }
+ draw(G.ball,mul(T(x,at(.76),z+facing*.292),S(.075,.085,.035)),C.gold,vp);
 }
  let yaw=-.18,zoom=16,dragState=null,currentVP=null,lastFrame=0,raf=0;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -870,6 +875,20 @@ function box(x,y,z,sx,sy,sz,c,vp,turf=0){draw(G.cube,mul(T(x,y,z),S(sx,sy,sz)),c
    for(let row=0;row<5;row++){const xx=x+Math.sign(x)*row*.18;box(xx,1.05,0,.5,.1,12.4,row%2?[.07,.12,.20,1]:[.12,.18,.27,1],vp);}
   }
   for(const crowd of CROWD)draw(crowd.mesh,I(),crowd.color,vp);
+  // Animated perimeter LED ribbons add stadium depth without expensive post-processing.
+  const ledPulse=.72+.28*Math.sin(performance.now()*.003);
+  const ledPalette=[[.10,.62,.92,1],[.92,.66,.20,1],[.82,.16,.22,1],[.12,.72,.48,1]];
+  for(const side of [-1,1]){
+   for(let i=0;i<10;i++){
+    const x=-7.2+i*1.6,glow=ledPalette[(i+Math.floor(performance.now()/700)+ (side>0?1:0))%ledPalette.length];
+    box(x,1.05,side*5.82,1.42,.16,.12,glow.map((v,k)=>k===3?1:v*ledPulse),vp);
+    box(x,1.145,side*5.82,1.46,.025,.14,C.gold,vp);
+   }
+   for(let i=0;i<6;i++){
+    const z=-4.15+i*1.66,glow=ledPalette[(i+2+Math.floor(performance.now()/700))%ledPalette.length];
+    box(side*6.02,1.05,z,.12,.16,1.48,glow.map((v,k)=>k===3?1:v*ledPulse),vp);
+   }
+  }
   for(const x of [-8.4,8.4]){
    box(x,3.0,0,.14,3.8,.14,C.gold,vp);
    box(x,4.72,0,1.18,.16,.58,C.gold,vp);
