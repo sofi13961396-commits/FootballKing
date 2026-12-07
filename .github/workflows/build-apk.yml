@@ -61,10 +61,34 @@ jobs:
           Path("/tmp/footballking-packaged-3d.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check /tmp/footballking-packaged-3d.js
+      - name: Verify enhanced 3D stadium features
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("app/src/main/assets/three-d-renderer.html").read_text(encoding="utf-8")
+          for feature in ("CROWD_COLORS", "crowdBatch", "qualityLevels", "فوق‌العاده"):
+              if feature not in html:
+                  raise SystemExit(f"Missing enhanced 3D feature: {feature}")
+          print("Enhanced stadium crowd and quality controls verified")
+          PY
       - name: Run game rule smoke tests
         run: node scripts/rule-smoke-test.cjs
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
+      - name: Verify APK contents and report size
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path("app/build/outputs/apk/debug/app-debug.apk")
+          expected = Path("app/src/main/assets/three-d-renderer.html").read_bytes()
+          with ZipFile(apk) as archive:
+              packaged = archive.read("assets/three-d-renderer.html")
+          if packaged != expected:
+              raise SystemExit("The enhanced 3D renderer is missing or differs inside the APK")
+          print(f"APK size: {apk.stat().st_size:,} bytes ({apk.stat().st_size / 1024 / 1024:.2f} MiB)")
+          print(f"Packaged 3D renderer: {len(packaged):,} bytes")
+          PY
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
