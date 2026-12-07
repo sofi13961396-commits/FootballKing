@@ -12,7 +12,7 @@ const localModeChecks = [
   ["AI difficulty hidden in local mode", html.includes('function syncModeControls(){const local=$("playMode").value==="local";$("levelLabel").hidden=local;')],
   ["local mode resets match before play", html.includes('$("playMode").onchange=()=>{let next=$("playMode").value;')],
   ["AI resumes after a goal when red starts", html.includes('render();if(turn==="R"&&$("playMode").value==="ai")scheduleAI();return}')],
-  ["blocked friendly or non-keeper shot target is rejected", html.includes('if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K"))')]
+  ["shot target only allows empty goal cells or opposing goalkeeper", html.includes('return !target||(target.t!==team&&target.k==="K")')],
 ];
 const kitChecks = [
   ["team kit selector offers three visual styles", html.includes('id="teamKit"') && html.includes('value="classic"') && html.includes('value="emerald"')],
