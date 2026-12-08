@@ -307,7 +307,7 @@ function tap(x,y){
  }
  if(q&&q.id===p.id){selected=null;say("انتخاب لغو شد.");render();return}
  if(q&&q.t===turn){
-  if(mode==="move"&&ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
+  if(mode==="pass"&&ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
    animateBallFlight(p.x,p.y,x,y,"pass");ball={x,y,owner:q.id};commit("پاس موفق به "+LABEL[q.k]+".");return;
   }
   selected=q.id;say(ball.owner===q.id?"توپ دست این مهره است؛ مقصد پاس یا دروازه را لمس کن.":"مهره عوض شد؛ خانه‌های روشن را لمس کن.");render();return;
@@ -318,7 +318,7 @@ function tap(x,y){
   commit("توپ‌گیری موفق! مالکیت توپ به مهره مدافع منتقل شد.");return;
  }
  if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){say("برای توپ‌گیری، حالت «تکل» را انتخاب کن و صاحب توپ حریف را بزن.");return}
- if(ball.owner===p.id&&goalTarget(x,y)){
+ if(mode==="shoot"&&ball.owner===p.id&&goalTarget(x,y)){
   let targetPiece=at(x,y);if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K")){say("خانه دروازه مسدود است؛ مسیر دیگری را امتحان کن.");return}
   if(!shotLane(p,x,y)){say("مسیر شوت بسته است؛ خانه دیگری از دروازه را امتحان کن.");return}
   let keeper=pieces.find(z=>z.t!==turn&&z.k==="K"),saved=keeper&&keeper.y===y&&Math.abs(keeper.x-x)<=1;
@@ -326,7 +326,7 @@ function tap(x,y){
   if(saved){ball={x,y,owner:null};commit("دروازه‌بان شوت را مهار کرد؛ توپ آزاد شد.");return}
   playFx("net");playFx("goal");playFx("crowd");scores[turn]++;let scorer=turn;pieces=formation();ball={x:5,y:4,owner:null};turn=other(scorer);moveNo++;selected=null;mode="move";say("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"! شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");addEvent("گل تیم "+(scorer==="B"?"آبی":"قرمز")+"؛ شروع با تیم "+(turn==="B"?"آبی":"قرمز")+".");render();return;
  }
- if(!q&&legalMove(p,x,y)){
+ if(mode==="move"&&!q&&legalMove(p,x,y)){
   let from=""+(p.x+1)+","+(p.y+1),oldX=p.x,oldY=p.y,carried=ball.owner===p.id||(ball.owner===null&&ball.x===x&&ball.y===y);
   p.x=x;p.y=y;playFx("move");
   if(ball.owner===p.id)ball={x,y,owner:p.id};else if(ball.owner===null&&ball.x===x&&ball.y===y)ball={x,y,owner:p.id};
