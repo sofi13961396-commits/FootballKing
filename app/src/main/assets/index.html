@@ -438,7 +438,7 @@ function runAI(){
  if(finished||paused||turn!=="R"||$("playMode").value!=="ai"){aiBusy=false;render();return}
  let opts=[],cp=carrier(),lev=Number($("level").value);
  if(cp&&cp.t==="R")for(let x=4;x<=7;x++)if(shotLane(cp,x,0)){let targetPiece=at(x,0);if(targetPiece&&(targetPiece.t==="R"||targetPiece.k!=="K"))continue;let keeper=pieces.find(z=>z.t==="B"&&z.k==="K"),save=keeper&&keeper.y===0&&Math.abs(keeper.x-x)<=1;if(!save)opts.push({type:"shoot",p:cp,x,y:0,score:140})}
- if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(geometry(p,cp.x,cp.y)&&pathClear(p,cp.x,cp.y)){let free=[[cp.x,cp.y-1],[cp.x+1,cp.y],[cp.x,cp.y+1],[cp.x-1,cp.y],[cp.x+1,cp.y+1],[cp.x-1,cp.y-1],[cp.x+1,cp.y-1],[cp.x-1,cp.y+1]].some(([x,y])=>x>=0&&x<12&&y>=0&&y<10&&!at(x,y));if(free)opts.push({type:"tackle",p,target:cp,score:65})}
+ if(ball.owner==="B"&&cp&&cp.t==="B")for(let p of pieces.filter(z=>z.t==="R"))if(Math.max(Math.abs(p.x-cp.x),Math.abs(p.y-cp.y))===1&&pathClear(p,cp.x,cp.y))opts.push({type:"tackle",p,target:cp,score:65})
  for(let p of pieces.filter(z=>z.t==="R"))for(let y=0;y<10;y++)for(let x=0;x<12;x++)if(legalMove(p,x,y)){
    let score=aiMoveScore(p,x,y,cp,lev)-aiReplyThreatScore(p,x,y);
    const noise=Math.max(0,11-lev)*2.1;
@@ -455,7 +455,7 @@ function runAI(){
  else {const shortlist=opts.slice(0,Math.min(lev>=9?2:3,opts.length));choice=shortlist[0];}
  aiBusy=false;
  if(choice.type==="shoot"){animateBallFlight(choice.p.x,choice.p.y,choice.x,0,"shot");let k=pieces.find(z=>z.t==="B"&&z.k==="K");if(k&&k.y===0&&Math.abs(k.x-choice.x)<=1){ball={x:choice.x,y:0,owner:null};commit("دروازه‌بان آبی شوت را مهار کرد.");return}playFx("net");playFx("goal");playFx("crowd");scores.R++;pieces=formation();ball={x:5,y:4,owner:null};turn="B";moveNo++;selected=null;mode="move";say("حریف رایانه‌ای گل زد!");addEvent("گل تیم قرمز توسط حریف رایانه‌ای.");render();return}
- if(choice.type==="tackle"){ball={x:choice.p.x,y:choice.p.y,owner:choice.p.id};playFx("tackle");commit("حریف رایانه‌ای توپ‌گیری کرد و مالک توپ شد.");return}
+ if(choice.type==="tackle"){releaseBallByTackle(choice.p,choice.target);commit("حریف رایانه‌ای توپ‌گیری کرد و مالک توپ شد.");return}
  if(choice.type==="pass"){animateBallFlight(choice.p.x,choice.p.y,choice.receiver.x,choice.receiver.y,"pass");ball={x:choice.receiver.x,y:choice.receiver.y,owner:choice.receiver.id};commit("حریف رایانه‌ای پاس داد.");return}
  choice.p.x=choice.x;choice.p.y=choice.y;if(ball.owner===choice.p.id)ball={x:choice.x,y:choice.y,owner:choice.p.id};else if(ball.owner===null&&ball.x===choice.x&&ball.y===choice.y)ball={x:choice.x,y:choice.y,owner:choice.p.id};const blueCarrier=carrier();if(blueCarrier&&blueCarrier.t!==choice.p.t&&releaseBallByTackle(choice.p,blueCarrier)){commit("حریف رایانه‌ای رسید و توپ‌گیری کرد.");return}commit("حریف رایانه‌ای حرکت کرد.")
 }
