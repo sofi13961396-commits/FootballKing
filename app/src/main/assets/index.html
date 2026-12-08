@@ -291,7 +291,7 @@ function carrier(){return pieces.find(p=>p.id===ball.owner)}
 function shotLane(p,x,y){let dx=Math.abs(x-p.x),dy=Math.abs(y-p.y);return (dx===0||dy===0||dx===dy)&&pathClear(p,x,y)}
 function goalTarget(x,y){return x>=4&&x<=7&&(turn==="B"?y===9:y===0)}
 function currentPlayer(){return pieces.find(p=>p.id===selected)}
-function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"مهره خودت را انتخاب کن.":m==="pass"?"ابتدا صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"صاحب توپ را انتخاب کن، سپس یکی از خانه‌های دروازه حریف را بزن.":"مهره مدافع را انتخاب کن، سپس مهره صاحب توپ حریف را بزن.");render()}
+function selectMode(m){if(finished||paused||($("playMode").value==="ai"&&turn==="R"))return;mode=m;selected=null;say(m==="move"?"حالت حرکت: مهره خودت و سپس خانه خالی را انتخاب کن.":m==="pass"?"حالت پاس: صاحب توپ را انتخاب کن، سپس هم‌تیمی را بزن.":m==="shoot"?"حالت شوت: صاحب توپ را انتخاب کن، سپس خانه دروازه حریف را بزن.":"حالت تکل: مدافع خودت را انتخاب کن، سپس صاحب توپ حریف را بزن؛ باید کنار او باشی.");render()}
 function finish(){if(finished)return;playFx("whistle");finished=true;saveResult();paused=true;let result=scores.B===scores.R?"مسابقه مساوی شد.":scores.B>scores.R?"تیم آبی برنده شد.":"تیم قرمز برنده شد."; $("phase").textContent="پایان مسابقه";say("زمان تمام شد؛ "+result);addEvent("پایان مسابقه — "+result);render()}
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
 function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♛":p.k==="Q"?"✦":"◆")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
@@ -307,15 +307,17 @@ function tap(x,y){
  }
  if(q&&q.id===p.id){selected=null;say("انتخاب لغو شد.");render();return}
  if(q&&q.t===turn){
-  if(ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
+  if(mode==="move"&&ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
    animateBallFlight(p.x,p.y,x,y,"pass");ball={x,y,owner:q.id};commit("پاس موفق به "+LABEL[q.k]+".");return;
   }
   selected=q.id;say(ball.owner===q.id?"توپ دست این مهره است؛ مقصد پاس یا دروازه را لمس کن.":"مهره عوض شد؛ خانه‌های روشن را لمس کن.");render();return;
  }
- if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){
-  if(!releaseBallByTackle(p,q)){say("برای تکل، مهره‌ات را به یکی از خانه‌های کنار صاحب توپ برسان؛ اگر جای آزاد نباشد تکل انجام نمی‌شود.");return}
-  commit("تکل موفق؛ توپ از پای حریف جدا و آزاد شد.");return;
+ if(mode==="tackle"){
+  if(!(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner)){say("در حالت تکل فقط صاحب توپ حریف را هدف بگیر.");return}
+  if(!releaseBallByTackle(p,q)){say("تکل فقط از خانه مجاور ممکن است؛ اول مدافع را کنار صاحب توپ ببر.");return}
+  commit("توپ‌گیری موفق! مالکیت توپ به مهره مدافع منتقل شد.");return;
  }
+ if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){say("برای توپ‌گیری، حالت «تکل» را انتخاب کن و صاحب توپ حریف را بزن.");return}
  if(ball.owner===p.id&&goalTarget(x,y)){
   let targetPiece=at(x,y);if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K")){say("خانه دروازه مسدود است؛ مسیر دیگری را امتحان کن.");return}
   if(!shotLane(p,x,y)){say("مسیر شوت بسته است؛ خانه دیگری از دروازه را امتحان کن.");return}
