@@ -174,7 +174,7 @@ header small{color:#e4d4ad}
 <div class="section-cap">تنظیم مسابقه</div><div class="settings" id="matchSettings"><label for="duration">مدت:</label><select id="duration"><option value="7">۷ دقیقه</option><option value="15">۱۵ دقیقه</option><option value="30">۳۰ دقیقه</option></select><label for="playMode">حالت:</label><select id="playMode"><option value="ai">تک‌نفره</option><option value="local">دو نفره</option></select><label for="level">هوش:</label><select id="level"><option value="1">۱ · مبتدی</option><option value="2" selected>۲ · خیلی آسان</option><option value="3">۳ · آسان</option><option value="4">۴ · معمولی</option><option value="5">۵ · متوسط</option><option value="6">۶ · نیمه‌حرفه‌ای</option><option value="7">۷ · حرفه‌ای</option><option value="8">۸ · پیشرفته</option><option value="9">۹ · استاد</option><option value="10">۱۰ · قهرمان</option></select><span id="phase">در جریان</span></div><div class="section-cap">عملکرد بازیکن</div><div class="settings" id="statsPanel" hidden><span>کارنامه:</span><span id="record">برد ۰ | مساوی ۰ | باخت ۰</span></div>
 <div class="section-cap">زمین مسابقه</div><div class="quick-guide">۱) مهره آبی را لمس کن　 ۲) خانه روشن را بزن　 ۳) توپ را به دروازه بالای زمین برسان</div><div class="status" id="msg" aria-live="polite">برای شروع، یکی از مهره‌های آبی را لمس کن.</div><div class="settings possession" id="possession">توپ: آزاد در مرکز زمین</div>
 <div class="camera-hint" id="cameraHint">چرخش لمسی: دو انگشت را روی زمین بگذار و بکش؛ با نزدیک و دورکردن انگشت‌ها بزرگ‌نمایی کن.</div><div class="stadium-shell"><div class="board"><div class="goal-label">دروازه قرمز · منطقه گل</div><div class="goal-mouth"></div><div class="grid" id="grid"></div><div class="goal-mouth bottom"></div><div class="goal-label">منطقه گل · دروازه آبی</div></div></div>
-<div class="status" id="howToPlay">راهنما: مهره را لمس کن و خانه روشن را برای حرکت بزن. با مهره صاحب توپ، هم‌تیمی را برای پاس یا خانه دروازه را برای شوت لمس کن؛ برای تکل، صاحب توپ حریف را از کنار لمس کن.</div>
+<div class="status" id="howToPlay">راهنما: مهره را انتخاب کن؛ خانه روشن = حرکت، هم‌تیمی روشن = پاس، خانه طلایی دروازه = شوت. برای توپ‌گیری، صاحب توپ حریف را وقتی مهره‌ات کنارش است لمس کن.</div>
 <div class="tools"><button class="utility" id="audioToggle" aria-pressed="false">🔇 صدا: خاموش</button><button class="utility" id="pause">توقف موقت</button><button class="utility" id="cancel">لغو انتخاب</button><button class="utility" id="restart">شروع دوباره</button><button class="utility" id="camera">چرخش دوربین</button></div>
 <div class="tools" style="margin-top:8px"><button class="utility" id="tutorialBtn">آموزش بازی</button><button class="utility" id="resetRecord">پاک‌کردن کارنامه</button></div><div class="section-cap">گزارش مسابقه</div><div class="history" id="historyPanel" hidden><h3>آخرین رویدادهای مسابقه</h3><ol id="history"><li>مسابقه آماده است.</li></ol></div>
 <div class="legend">شاه ♚ دروازه‌بان | رخ ♜ مدافع | اسب ♞ نفوذی | سرباز ♟ مهاجم<br>برای گرفتن توپ، مهره خودت را کنار صاحب توپ حریف ببر و سپس صاحب توپ را لمس کن. مهره‌ها حذف نمی‌شوند.</div>
@@ -269,7 +269,7 @@ function runRuleChecks(){
   pieces=[{id:"blueDef",t:"B",k:"R",x:4,y:4},{id:"redCarrier",t:"R",k:"P",x:5,y:5}];ball={x:5,y:5,owner:"redCarrier"};
   check("توپ‌گیری مجاور مالکیت را به مدافع می‌دهد",()=>{const ok=releaseBallByTackle(pieces[0],pieces[1]);return ok&&ball.owner==="blueDef"&&ball.x===4&&ball.y===4});
   check("توپ‌گیری از فاصله دور ممنوع است",()=>{ball={x:5,y:5,owner:"redCarrier"};pieces[0].x=2;pieces[0].y=2;return !releaseBallByTackle(pieces[0],pieces[1])&&ball.owner==="redCarrier"});
-  check("توپ‌گیری از هم‌تیمی ممنوع است",()=>{const same={id:"blueMate",t:"B",k:"P",x:4,y:4};ball={x:5,y:5,owner:"redCarrier"};return !releaseBallByTackle(same,pieces[1])&&ball.owner==="redCarrier"});
+  check("توپ‌گیری از هم‌تیمی ممنوع است",()=>{const same={id:"redMate",t:"R",k:"P",x:4,y:4};ball={x:5,y:5,owner:"redCarrier"};return !releaseBallByTackle(same,pieces[1])&&ball.owner==="redCarrier"});
   pieces=savedPieces;ball=savedBall;
   if(el)el.textContent="آزمون داخلی قوانین: "+passed+" موفق"+(failed.length?" | ناموفق: "+failed.join("، "):" | بدون خطا");
  return {passed,failed};
@@ -296,7 +296,7 @@ function finish(){if(finished)return;playFx("whistle");finished=true;saveResult(
 function updateClock(){let m=Math.floor(seconds/60),s=seconds%60;$("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("phase").textContent=finished?"پایان مسابقه":paused?"متوقف": "در جریان"}
 function render(){let grid=$("grid");grid.innerHTML="";for(let y=9;y>=0;y--)for(let x=0;x<12;x++){let cell=document.createElement("button"),p=at(x,y);cell.className="cell "+((x+y)%2?"dark":"light");if((y===0||y===9)&&x>=4&&x<=7)cell.classList.add("goal-cell");cell.setAttribute("aria-label","ستون "+(x+1)+" ردیف "+(y+1));if(p){cell.innerHTML='<span class="piece3d"><span class="piece-crown">'+(p.k==="K"?"♛":p.k==="Q"?"✦":"◆")+'</span>'+(ball.owner===p.id?'<span class="piece-ball">⚽</span>':'')+'<span class="piece-glyph">'+SYMBOL[p.k]+'</span><span class="piece-rank">'+LABEL[p.k]+'</span></span>';cell.classList.add("has-piece",p.t==="B"?"bluepiece":"redpiece","piece-"+p.k.toLowerCase());if(p.id===selected)cell.classList.add("selected")}else if(ball.x===x&&ball.y===y){cell.innerHTML='<span class="ball3d">⚽</span>';cell.classList.add("ballmark")}if(selected&&highlight(p,x,y))cell.classList.add("legal");cell.disabled=finished||paused;cell.onclick=()=>tap(x,y);grid.appendChild(cell)}
  let holder=carrier();$("possession").textContent=holder?("مالک توپ: "+(holder.t==="B"?"آبی":"قرمز")+" — "+LABEL[holder.k]):("توپ آزاد — خانه "+(ball.x+1)+","+(ball.y+1));$("bs").textContent=scores.B;$("rs").textContent=scores.R;$("bt").textContent=turn==="B"?"نوبت آبی":"منتظر نوبت";$("rt").textContent=turn==="R"?"نوبت قرمز":"منتظر نوبت";$("turnno").textContent="حرکت "+moveNo;updateClock();$("pause").textContent=paused&&!finished?"ادامه مسابقه":"توقف موقت";document.querySelectorAll("[data-mode]").forEach(b=>{b.classList.toggle("active",b.dataset.mode===mode);b.disabled=finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R")})}
-function highlight(p,x,y){let a=currentPlayer();if(!a)return false;if(mode==="tackle")return !!(p&&p.t!==turn&&p.id===ball.owner&&a.id!==ball.owner&&Math.max(Math.abs(a.x-x),Math.abs(a.y-y))===1);if(mode==="pass")return !!(p&&p.t===turn&&p.id!==a.id&&ball.owner===a.id&&geometry(a,x,y,"pass")&&pathClear(a,x,y));if(mode==="shoot")return ball.owner===a.id&&goalTarget(x,y)&&shotLane(a,x,y)&&(!p||(p.t!==turn&&p.k==="K"));return mode==="move"&&!p&&legalMove(a,x,y)}
+function highlight(p,x,y){let a=currentPlayer();if(!a)return false;const adjacent=p&&p.t!==turn&&p.id===ball.owner&&a.id!==ball.owner&&Math.max(Math.abs(a.x-x),Math.abs(a.y-y))===1;const pass=p&&p.t===turn&&p.id!==a.id&&ball.owner===a.id&&geometry(a,x,y,"pass")&&pathClear(a,x,y);const shot=ball.owner===a.id&&goalTarget(x,y)&&shotLane(a,x,y)&&(!p||(p.t!==turn&&p.k==="K"));return !!(adjacent||pass||shot||(!p&&legalMove(a,x,y)))}
 function tap(x,y){
  if(finished||paused||aiBusy||($("playMode").value==="ai"&&turn==="R"))return;
  let q=at(x,y),p=currentPlayer();
@@ -307,18 +307,13 @@ function tap(x,y){
  }
  if(q&&q.id===p.id){selected=null;say("انتخاب لغو شد.");render();return}
  if(q&&q.t===turn){
-  if(mode==="pass"&&ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
+  if(ball.owner===p.id&&q.id!==p.id&&geometry(p,x,y,"pass")&&pathClear(p,x,y)){
    animateBallFlight(p.x,p.y,x,y,"pass");ball={x,y,owner:q.id};commit("پاس موفق به "+LABEL[q.k]+".");return;
   }
   selected=q.id;say(ball.owner===q.id?"توپ دست این مهره است؛ مقصد پاس یا دروازه را لمس کن.":"مهره عوض شد؛ خانه‌های روشن را لمس کن.");render();return;
  }
- if(mode==="tackle"){
-  if(!(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner)){say("در حالت تکل فقط صاحب توپ حریف را هدف بگیر.");return}
-  if(!releaseBallByTackle(p,q)){say("تکل فقط از خانه مجاور ممکن است؛ اول مدافع را کنار صاحب توپ ببر.");return}
-  commit("توپ‌گیری موفق! مالکیت توپ به مهره مدافع منتقل شد.");return;
- }
- if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){say("برای توپ‌گیری، حالت «تکل» را انتخاب کن و صاحب توپ حریف را بزن.");return}
- if(mode==="shoot"&&ball.owner===p.id&&goalTarget(x,y)){
+ if(q&&q.t!==turn&&q.id===ball.owner&&p.id!==ball.owner){if(!releaseBallByTackle(p,q)){say("برای توپ‌گیری، مهره خودی باید دقیقاً کنار صاحب توپ حریف باشد.");return}commit("توپ‌گیری موفق! توپ به مهره خودی منتقل شد.");return}
+ if(ball.owner===p.id&&goalTarget(x,y)){
   let targetPiece=at(x,y);if(targetPiece&&(targetPiece.t===turn||targetPiece.k!=="K")){say("خانه دروازه مسدود است؛ مسیر دیگری را امتحان کن.");return}
   if(!shotLane(p,x,y)){say("مسیر شوت بسته است؛ خانه دیگری از دروازه را امتحان کن.");return}
   let keeper=pieces.find(z=>z.t!==turn&&z.k==="K"),saved=keeper&&keeper.y===y&&Math.abs(keeper.x-x)<=1;
@@ -466,7 +461,7 @@ const lessons=[
 ["هدف بازی","تو تیم آبی هستی. دروازه حریف بالای زمین است. توپ را به یکی از چهار خانه طلایی دروازه برسان تا گل بزنی."],
 ["حرکت","فقط یک مهره آبی را لمس کن. خانه‌های روشن یعنی حرکت مجاز؛ یکی از آن‌ها را لمس کن. برای گرفتن توپ آزاد، مهره را روی خانه توپ ببر."],
 ["پاس و گل","وقتی توپ دست مهره توست، هم‌تیمی روشن را لمس کن تا پاس بدهی. برای گل‌زدن، یکی از چهار خانه طلایی بالای زمین را لمس کن."],
-["گرفتن توپ از حریف","راه ساده‌تر: مهره آبی را به یکی از خانه‌های روشن کنار صاحب توپ قرمز حرکت بده؛ اگر کنار او برسی، توپ‌گیری خودکار انجام می‌شود. همچنین می‌توانی مهره مدافعِ کنار توپ را انتخاب کنی و خود صاحب توپ را لمس کنی."],
+["گرفتن توپ از حریف","مهره خودی را کنار صاحب توپ حریف ببر؛ سپس صاحب توپ را لمس کن تا توپ‌گیری شود. اگر با حرکت به خانه مجاور رسیدی، توپ‌گیری خودکار انجام می‌شود. تکل فقط از خانه مجاور ممکن است."],
 ["بازی با رایانه","رایانه با تیم قرمز بازی می‌کند. برای شروع، سطح ۲ و زمان ۷ دقیقه مناسب است. اگر خواستی قوانین را دوباره ببینی، دکمه آموزش بازی را بزن."]
 ];
 function showLesson(){if(!$("tutorial").classList.contains("show")){tutorialWasPaused=paused;paused=true;clearTimeout(aiTimer);render()}let l=lessons[tutorialStep];$("tTitle").textContent="آکادمی فوتبال شاه — "+(tutorialStep+1)+"/"+lessons.length;$("tText").textContent=l[1];$("tPrev").disabled=tutorialStep===0;$("tNext").textContent=tutorialStep===lessons.length-1?"پایان":"بعدی";$("tutorial").classList.add("show")}
